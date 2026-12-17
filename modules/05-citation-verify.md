@@ -143,19 +143,19 @@ Generate `_workspace/05_verification_report.md`:
 ## Hallucination Detection Results
 
 ### Total Fabrications (TF) — N found
-- [ref_id] "Fake Title" — No trace in any database
+- [paper_id] "Fake Title" — No trace in any database
 
 ### Partial Attribute Corruption (PAC) — N found
-- [ref_id] "Real Title" — Year mismatch: cited as 2023, actual 2021
+- [paper_id] "Real Title" — Year mismatch: cited as 2023, actual 2021
 
 ### Invented Hallucinations (IH) — N found
-- [ref_id] "Invented Title" — Similar real paper: [real_paper_info]
+- [paper_id] "Invented Title" — Similar real paper: [real_paper_info]
 
 ### Partial Hallucinations (PH) — N found
-- [ref_id] DOI mismatch: cited DOI resolves to different paper
+- [paper_id] DOI mismatch: cited DOI resolves to different paper
 
 ### Subtle Hallucinations (SH) — N found
-- [ref_id] Claim mismatch: paper does not support the cited claim
+- [paper_id] Claim mismatch: paper does not support the cited claim
 
 ## Verified References
 [List all verified references with their verification status]
@@ -171,7 +171,7 @@ Generate `_workspace/05_verification_report.md`:
 
 After verification:
 
-1. **TF / IH references**: REMOVE from the reference list. Search for a real replacement paper on the same topic.
+1. **Confirmed TF / IH references**: mark `REMOVED`, preserve the audit record, and exclude from citations. Search for a real replacement paper on the same topic. No-match, timeout, or limited indexing alone is not confirmation; keep those records `UNVERIFIED` or `ERROR`.
 2. **PAC references**: CORRECT the wrong attributes (year, venue, pages, etc.)
 3. **PH references**: Replace DOI with correct one, or find the correct paper
 4. **SH references**: Adjust the citation context in the manuscript

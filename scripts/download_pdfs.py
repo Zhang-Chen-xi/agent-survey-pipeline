@@ -19,6 +19,8 @@ import urllib.request
 from pathlib import Path
 from typing import Optional
 
+from literature_schema import load_literature_data
+
 
 def sanitize_filename(name: str, max_len: int = 80) -> str:
     """Create a safe filename from a paper reference."""
@@ -147,7 +149,7 @@ def try_semantic_scholar(title: str, output_path: str) -> bool:
 
 def download_reference(ref: dict, output_dir: str, mailto: str = "") -> dict:
     """Attempt to download a PDF for a reference using the priority cascade."""
-    ref_id = ref.get("ref_id", "unknown")
+    paper_id = ref["paper_id"]
     title = ref.get("title", "")
     doi = ref.get("doi", "")
     
@@ -166,7 +168,7 @@ def download_reference(ref: dict, output_dir: str, mailto: str = "") -> dict:
         counter += 1
     
     result = {
-        "ref_id": ref_id,
+        "paper_id": paper_id,
         "title": title,
         "filename": os.path.basename(output_path),
         "success": False,
@@ -179,8 +181,8 @@ def download_reference(ref: dict, output_dir: str, mailto: str = "") -> dict:
     if not arxiv_id and doi and "arxiv" in doi.lower():
         arxiv_id = doi.split("arxiv.")[-1] if "arxiv." in doi else ""
     
-    # Extract PMC ID
-    pmc_id = ref.get("pmc_id", "") or ref.get("enrichment", {}).get("pubmed_id", "")
+    # PMCID and PMID are separate namespaces; never substitute one for the other.
+    pmc_id = ref.get("pmcid", "")
     
     # Priority cascade
     sources = [
@@ -212,12 +214,10 @@ def main():
     mailto = args.mailto or os.environ.get("CROSSREF_MAILTO", "")
     os.makedirs(args.output_dir, exist_ok=True)
     
-    # Load references
-    with open(args.input, "r") as f:
-        data = json.load(f)
-    
-    references = data if isinstance(data, list) else data.get("references", [])
-    print(f"Loaded {len(references)} references")
+    # Normalize legacy or v2 input explicitly; unknown schemas fail closed.
+    data = load_literature_data(args.input)
+    references = data["papers"]
+    print(f"Loaded {len(references)} references from schema v2.0")
     
     results = []
     for i, ref in enumerate(references):
@@ -240,7 +240,11 @@ def main():
         "failed_references": [r for r in results if not r["success"]]
     }
     
-    Path(args.manifest).write_text(json.dumps(manifest, indent=2, ensure_ascii=False))
+    manifest_path = Path(args.manifest)
+    manifest_path.parent.mkdir(parents=True, exist_ok=True)
+    manifest_path.write_text(
+        json.dumps(manifest, indent=2, ensure_ascii=False), encoding="utf-8"
+    )
     print(f"\nDownload Complete: {downloaded}/{len(results)} ({manifest['success_rate']})")
     print(f"Manifest saved to {args.manifest}")
 

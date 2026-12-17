@@ -59,6 +59,12 @@ The pipeline was refined through real-world use: writing survey papers, managing
 └─────────────────────────────────────────────────────────────────────┘
 ```
 
+## Kimi Work Local Adapter
+
+On the `local/kimi-work` branch, start with `kimi/ENTRY.md`. It defines the canonical v2/configuration contract, local capability routing, permission gates, and the research-project template. The adapter is project-local and does not register a global skill.
+
+For a new Windows + Kimi Work machine, use the `deploy/kimi-work-windows-v1` branch and follow `docs/deployment/windows-kimi-work.md`. It includes offline and three-paper online verification commands, measured troubleshooting fixes, and a sanitized public example.
+
 ## Quick Start
 
 ### For Human Users
@@ -114,7 +120,7 @@ The agent executing this pipeline needs:
 
 - **Web search** capability (any search API or browser)
 - **File I/O** (read/write markdown, JSON, BibTeX, DOCX, PDF)
-- **Code execution** (Python 3.8+ and/or Node.js 18+ for helper scripts)
+- **Code execution** (Python 3.10+ and/or Node.js 18+ for helper scripts; the local schema adapter requires Python 3.10+)
 - **Optional**: Metaso MCP, arXiv API access, Semantic Scholar API, Crossref polite pool, browser automation
 
 API keys and configuration are set up interactively via `modules/00-init.md`.

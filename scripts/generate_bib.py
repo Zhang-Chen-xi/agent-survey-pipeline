@@ -9,42 +9,41 @@ Usage:
 """
 
 import argparse
-import json
 import re
 from pathlib import Path
-from typing import Optional
+
+from literature_schema import load_literature_data
 
 
 def make_bibkey(entry: dict, existing_keys: set) -> str:
-    """Generate a unique BibTeX key."""
-    authors = entry.get("authors", [])
-    first_author = authors[0] if authors else "unknown"
-    
-    # Extract last name
-    if "," in first_author:
-        last_name = first_author.split(",")[0].strip()
-    elif " " in first_author:
-        last_name = first_author.split()[-1]
+    """Generate a unique BibTeX key, preserving an explicit mapping if present."""
+    explicit_key = str(entry.get("bibkey") or "").strip()
+    if explicit_key:
+        base_key = re.sub(r"[^\w-]", "", explicit_key.lower())[:40]
     else:
-        last_name = first_author
-    
-    year = str(entry.get("year", "0000"))
-    title = entry.get("title", "")
-    first_word = title.split()[0].lower() if title else "untitled"
-    
-    # Clean for BibTeX key
-    last_name = re.sub(r'[^\w]', '', last_name.lower())
-    first_word = re.sub(r'[^\w]', '', first_word)
-    
-    key = f"{last_name}{year}{first_word}"[:40]
-    
-    # Handle collisions
-    base_key = key
+        authors = entry.get("authors", [])
+        first_author = authors[0] if authors else "unknown"
+
+        if "," in first_author:
+            last_name = first_author.split(",")[0].strip()
+        elif " " in first_author:
+            last_name = first_author.split()[-1]
+        else:
+            last_name = first_author
+
+        year = str(entry.get("year") or "0000")
+        title = entry.get("title", "")
+        first_word = title.split()[0].lower() if title else "untitled"
+        last_name = re.sub(r"[^\w]", "", last_name.lower())
+        first_word = re.sub(r"[^\w]", "", first_word)
+        base_key = f"{last_name}{year}{first_word}"[:40]
+
+    base_key = base_key or "reference"
+    key = base_key
     counter = 2
     while key in existing_keys:
         key = f"{base_key}_{counter}"
         counter += 1
-    
     return key
 
 
@@ -135,9 +134,10 @@ def generate_entry(entry: dict, bibkey: str) -> str:
     if issue:
         lines.append(f"  number    = {{{issue}}},")
     
-    pages = entry.get("pages", "")
+    pages = str(entry.get("pages", ""))
     if pages:
-        lines.append(f"  pages     = {{{pages.replace('-', '--')}}},")
+        pages = re.sub(r"(?<!-)-(?!-)", "--", pages)
+        lines.append(f"  pages     = {{{pages}}},")
     
     doi = entry.get("doi", "")
     if doi:
@@ -163,12 +163,10 @@ def main():
     parser.add_argument("--output", "-o", default="references.bib", help="Output .bib file")
     args = parser.parse_args()
     
-    # Load references
-    with open(args.input, "r") as f:
-        data = json.load(f)
-    
-    references = data if isinstance(data, list) else data.get("references", [])
-    print(f"Loaded {len(references)} references")
+    # Load legacy or v2 data through the canonical normalizer. Invalid shapes fail.
+    data = load_literature_data(args.input)
+    references = data["papers"]
+    print(f"Loaded {len(references)} references from schema v2.0")
     
     # Generate BibTeX
     existing_keys = set()
@@ -178,6 +176,7 @@ def main():
         bibkey = make_bibkey(ref, existing_keys)
         existing_keys.add(bibkey)
         ref["_bibkey"] = bibkey
+        ref["bibkey"] = bibkey
         entry_text = generate_entry(ref, bibkey)
         entries.append(entry_text)
     
@@ -190,13 +189,15 @@ def main():
     ]
     
     output = "\n\n".join(header + entries) + "\n"
-    Path(args.output).write_text(output, encoding="utf-8")
+    output_path = Path(args.output)
+    output_path.parent.mkdir(parents=True, exist_ok=True)
+    output_path.write_text(output, encoding="utf-8")
     print(f"BibTeX file saved to {args.output} ({len(entries)} entries)")
     
     # Print key mapping
-    print("\nBibTeX key mapping:")
+    print("\npaper_id <-> BibTeX key mapping:")
     for ref in references:
-        print(f"  {ref['_bibkey']:40s} ← {ref.get('title', '')[:50]}")
+        print(f"  {ref['paper_id']:12s} <-> {ref['_bibkey']:40s} <- {ref.get('title', '')[:50]}")
 
 
 if __name__ == "__main__":

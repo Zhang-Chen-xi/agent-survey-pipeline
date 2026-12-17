@@ -16,7 +16,7 @@ Verify the following capabilities are available. For each missing capability, in
 |-----------|-------------|----------|
 | Web Search | Test with a simple query | Ask user to enable web search or provide API key |
 | File I/O | Test writing a temp file | Use in-memory storage (limited) |
-| Code Execution | Test `python3 --version` or `node --version` | Ask user to install Python 3.8+ or Node.js 18+ |
+| Code Execution | Test `python --version` (or `python3 --version`) and `node --version` | Ask user to install Python 3.10+ or Node.js 18+ |
 
 **Optional Capabilities (check and report availability):**
 
@@ -120,14 +120,25 @@ Create this structure and verify write access.
 
 ### Step 4: Save Configuration
 
-Save the collected configuration as `{output_dir}/_workspace/pipeline_config.json`:
+Save the collected configuration as `{output_dir}/review_config.json`. This is the canonical configuration file for new runs; do not create `pipeline_config.json`:
 
 ```json
 {
+  "schema_version": "2.0",
+  "topic": "<user-confirmed topic>",
+  "scope": "<user-confirmed scope>",
   "crossref_mailto": "<user-provided or empty>",
   "citation_style": "gbt7714|apa7|ieee|chicago17",
   "language": "zh|en|bilingual",
   "output_dir": "<path>",
+  "permissions": {
+    "external_submission": false,
+    "background_monitor": false,
+    "connector_changes": false,
+    "browser_control": false,
+    "dependency_install": false,
+    "library_write": false
+  },
   "capabilities": {
     "web_search": true,
     "metaso_mcp": false,
@@ -142,6 +153,8 @@ Save the collected configuration as `{output_dir}/_workspace/pipeline_config.jso
 ```
 
 **IMPORTANT**: This config file contains ONLY the user's explicit choices. No API keys are stored in plain text. If API keys are needed at runtime, obtain them from environment variables or prompt the user again.
+
+Initialize `{output_dir}/_workspace/review_progress.json` with `run_id`, `input_revision`, `current_phase`, `phases_completed`, `pending_user_decisions`, and ISO-8601 timestamps. This is the only progress file; do not create `pipeline_state.json`. Preserve pending decisions across runs and never auto-accept them.
 
 ### Step 5: Dependency Installation (If Needed)
 

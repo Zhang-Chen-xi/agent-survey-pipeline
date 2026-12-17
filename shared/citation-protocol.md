@@ -23,8 +23,8 @@ This document is the single source of truth for how citations are verified acros
 
 ### Type TF: Total Fabrication
 **Definition**: The entire paper is invented. No trace exists in any academic database, search engine, or library catalog.
-**Detection**: Fails Steps 1-4 of verification cascade. No web presence whatsoever.
-**Action**: REMOVE immediately. Search for a real replacement.
+**Detection**: Requires positive evidence of fabrication after the full cascade and manual review. Network errors, timeouts, limited indexing, or no-match alone are insufficient.
+**Action**: Mark `REMOVED` only after confirmed fabrication, preserve the audit record, and search for a real replacement. Otherwise keep `UNVERIFIED` or `ERROR` pending review.
 
 ### Type PAC: Partial Attribute Corruption
 **Definition**: A real paper exists, but one or more attributes are wrong — wrong year, wrong venue, misspelled author name, wrong page numbers.
@@ -34,7 +34,7 @@ This document is the single source of truth for how citations are verified acros
 ### Type IH: Invented Hallucination
 **Definition**: Title and authors are fabricated, but the research topic is real. The AI generated a plausible-sounding paper.
 **Detection**: Topic search returns real papers, but this specific title/author combination does not exist.
-**Action**: REMOVE and replace with a real paper on the same topic.
+**Action**: Mark `REMOVED` only after confirmed fabrication, preserve the audit record, and replace with a real paper on the same topic.
 
 ### Type PH: Partial Hallucination
 **Definition**: A real paper exists but the DOI is wrong, hijacked, or points to a different paper.

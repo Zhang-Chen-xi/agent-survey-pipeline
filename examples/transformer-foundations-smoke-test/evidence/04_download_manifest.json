@@ -1,0 +1,72 @@
+{
+  "total": 3,
+  "downloaded": 3,
+  "failed": 0,
+  "success_rate": "100.0%",
+  "downloads": [
+    {
+      "paper_id": "p_0001",
+      "title": "Attention Is All You Need",
+      "filename": "vaswani_2017_attention.pdf",
+      "success": true,
+      "source": "arxiv",
+      "attempts": [
+        "arxiv"
+      ]
+    },
+    {
+      "paper_id": "p_0003",
+      "title": "Language Models are Few-Shot Learners",
+      "filename": "brown_2020_language.pdf",
+      "success": true,
+      "source": "arxiv",
+      "attempts": [
+        "arxiv"
+      ]
+    },
+    {
+      "paper_id": "p_0002",
+      "title": "BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding",
+      "filename": "devlin_2018_bert.pdf",
+      "success": true,
+      "source": "arxiv_v2_direct_fallback",
+      "attempts": [
+        "arxiv",
+        "pmc",
+        "unpaywall",
+        "semantic_scholar",
+        "arxiv_v2_direct_fallback"
+      ]
+    }
+  ],
+  "failed_references": [],
+  "failure_history": [
+    {
+      "paper_id": "p_0002",
+      "title": "BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding",
+      "filename": "devlin_2018_bert.pdf",
+      "success": false,
+      "source": null,
+      "attempts": [
+        "arxiv",
+        "pmc",
+        "unpaywall",
+        "semantic_scholar"
+      ]
+    }
+  ],
+  "recovery_events": [
+    {
+      "paper_id": "p_0002",
+      "initial_attempts": [
+        "arxiv",
+        "pmc",
+        "unpaywall",
+        "semantic_scholar"
+      ],
+      "recovery_source": "https://arxiv.org/pdf/1810.04805v2",
+      "filename": "devlin_2018_bert.pdf",
+      "validated_pdf": true
+    }
+  ]
+}

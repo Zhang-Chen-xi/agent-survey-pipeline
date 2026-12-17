@@ -10,7 +10,7 @@ You are performing reference extraction — converting raw paper text into a str
 
 - [ ] Search report available at `_workspace/01_search_report.md`
 - [ ] At least one paper PDF or full text available
-- [ ] Pipeline config loaded
+- [ ] Canonical config loaded from `{output_dir}/review_config.json`
 
 ### Input Sources
 
@@ -48,7 +48,7 @@ For EACH reference, extract:
 
 | Field | Required | Notes |
 |-------|----------|-------|
-| `ref_id` | Yes | Sequential number or author-year key |
+| `paper_id` | Yes | Stable `p_0001`-style key assigned once and never recycled |
 | `authors` | Yes | List of author names |
 | `title` | Yes | Full paper title |
 | `year` | Yes | Publication year |
@@ -95,14 +95,15 @@ Save to `_workspace/02_references.json`:
 
 ```json
 {
+  "schema_version": "2.0",
   "source_paper": "paper_title",
   "extraction_date": "2025-01-01",
   "total_references": 47,
   "resolved_doi": 38,
   "unresolved": 9,
-  "references": [
+  "papers": [
     {
-      "ref_id": 1,
+      "paper_id": "p_0001",
       "authors": ["Zhang, S.", "Li, X."],
       "title": "Example Paper Title",
       "year": 2023,
@@ -114,13 +115,15 @@ Save to `_workspace/02_references.json`:
       "resolution_status": "RESOLVED",
       "raw_text": "[1] Zhang S, Li X. Example Paper Title..."
     }
-  ]
+  ],
+  "search_queries_used": [],
+  "degradation_log": []
 }
 ```
 
 #### Step 5: Generate BibTeX (Preliminary)
 
-Convert the JSON references to BibTeX format and save to `_references/references.bib`.
+Convert the canonical v2 `papers` array to BibTeX and save to `_references/references.bib`. Store the resulting `bibkey` on each paper as a derived rendering key while keeping `paper_id` as the stable internal key. For legacy `references` / `ref_id` data, run `scripts/migrate_references.py` first; never silently accept an unknown shape as an empty list.
 
 Use these entry types:
 - `@article` for journal papers

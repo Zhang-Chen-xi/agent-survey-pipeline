@@ -1,0 +1,51 @@
+{
+  "schema_version": "2.0",
+  "run_id": "transformer_smoke_20261217T185733",
+  "records": [
+    {
+      "evidence_id": "ev_p_0001_abstract_01",
+      "paper_id": "p_0001",
+      "claim_id": "claim_transformer_attention_only",
+      "critical": true,
+      "grade": "A",
+      "claim": "Transformer 仅依赖注意力机制，并明确摒弃循环与卷积结构。",
+      "quote": "We propose a new simple network architecture, the Transformer, based solely on attention mechanisms, dispensing with recurrence and convolutions entirely.",
+      "locator": {
+        "page": 1,
+        "section": "Abstract"
+      },
+      "source_text_path": "_evidence/text/p_0001_pages/page_001.txt",
+      "normalization": "Unicode whitespace collapsed only; no wording or punctuation edits"
+    },
+    {
+      "evidence_id": "ev_p_0002_abstract_01",
+      "paper_id": "p_0002",
+      "claim_id": "claim_bert_bidirectional_context",
+      "critical": true,
+      "grade": "A",
+      "claim": "BERT 的预训练表示联合利用左侧与右侧上下文。",
+      "quote": "unlabeled text by jointly conditioning on both left and right context in all layers.",
+      "locator": {
+        "page": 1,
+        "section": "Abstract"
+      },
+      "source_text_path": "_evidence/text/p_0002_reading_order_pages/page_001.txt",
+      "normalization": "Reading-order extraction with Unicode whitespace collapsed only; no wording or punctuation edits"
+    },
+    {
+      "evidence_id": "ev_p_0003_abstract_01",
+      "paper_id": "p_0003",
+      "claim_id": "claim_gpt3_no_gradient_update",
+      "critical": true,
+      "grade": "A",
+      "claim": "GPT-3 的少样本评测不执行梯度更新或微调，任务与示例通过文本交互给定。",
+      "quote": "For all tasks, GPT-3 is applied without any gradient updates or ﬁne-tuning, with tasks and few-shot demonstrations speciﬁed purely via text interaction with the model.",
+      "locator": {
+        "page": 1,
+        "section": "Abstract"
+      },
+      "source_text_path": "_evidence/text/p_0003_pages/page_001.txt",
+      "normalization": "Unicode whitespace collapsed only; ligatures preserved; no wording or punctuation edits"
+    }
+  ]
+}

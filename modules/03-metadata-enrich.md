@@ -10,7 +10,7 @@ You are enriching a parsed reference list with verified metadata. The goal is to
 
 - [ ] `_workspace/02_references.json` exists and is valid
 - [ ] `_references/references.bib` exists
-- [ ] Pipeline config loaded (check `CROSSREF_MAILTO` for API rate limits)
+- [ ] Canonical config loaded from `{output_dir}/review_config.json` (check `CROSSREF_MAILTO` for API rate limits)
 
 ### Enrichment Pipeline
 
@@ -124,7 +124,7 @@ Update `_workspace/02_references.json` with enriched metadata:
 
 ```json
 {
-  "ref_id": 1,
+  "paper_id": "p_0001",
   "authors": ["Zhang, San", "Li, Si"],
   "title": "Verified Paper Title",
   "year": 2023,

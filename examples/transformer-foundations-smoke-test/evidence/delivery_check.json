@@ -1,0 +1,51 @@
+{
+  "run_id": "transformer_smoke_20261217T185733",
+  "checked_at": "2026-12-17T19:39:28+08:00",
+  "docx": {
+    "path": "_delivery\\Transformer_三篇论文证据化验收.docx",
+    "bytes": 17205,
+    "sha256": "4d4cced6dce0095d7c4ff51e299913e29497014ecc54367d56955f53d40dfeb5",
+    "validation_gate": "PASSED; 25 parts XSD + semantic checks; no warnings",
+    "automatic_toc": true,
+    "update_fields": true,
+    "built_in_heading_levels": [
+      1,
+      2
+    ],
+    "east_asia_fonts": [
+      "SimHei",
+      "SimSun"
+    ],
+    "rendered_pages": 6,
+    "near_blank_pages": [],
+    "content_loss": 0,
+    "clipped_pages": [],
+    "fidelity_verdict": "degraded",
+    "fidelity_note": "doc-k reported degraded feature fidelity but zero content-loss; contact sheet reviewed"
+  },
+  "pdf": {
+    "path": "_delivery\\Transformer_三篇论文证据化验收.pdf",
+    "bytes": 587431,
+    "sha256": "64063247004f5eec2445d9a0749244143bfcba57a1a3893a04d43a963fbbcd6c",
+    "pages": 5,
+    "metadata": {
+      "/Title": "从 Transformer 到少样本语言模型——三篇开放获取论文的证据化验收样例",
+      "/Creator": "Chromium",
+      "/Producer": "Skia/PDF m153",
+      "/CreationDate": "D:20261217113437+00'00'",
+      "/ModDate": "D:20261217113437+00'00'"
+    },
+    "link_annotations": 16,
+    "font_base_names": [
+      "/BAAAAA+TimesNewRomanPS-BoldMT",
+      "/CAAAAA+SimHei",
+      "/DAAAAA+TimesNewRomanPSMT",
+      "/EAAAAA+SimSun"
+    ],
+    "inspect_warnings": [],
+    "low_content_page_2": "Intentional table of contents; reviewed in contact sheet",
+    "route": "HTML + Paged.js + Playwright 1.66.0 + existing Chromium"
+  },
+  "citation_placeholders_remaining": false,
+  "result": "PASS"
+}

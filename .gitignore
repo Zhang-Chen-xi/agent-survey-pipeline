@@ -1,0 +1,26 @@
+# Local runtime and research outputs (keep them outside the prompt repository)
+_workspace/
+_references/
+_pdfs/
+_evidence/
+_delivery/
+_logs/
+literature-kb/
+review_config.json
+review_progress.json
+
+# Secrets and local environment
+.env
+.env.*
+!.env.example
+
+# Python / Node caches
+__pycache__/
+*.py[cod]
+node_modules/
+
+# OS and editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

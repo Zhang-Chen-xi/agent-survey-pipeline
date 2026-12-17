@@ -1,0 +1,48 @@
+{
+  "schema_version": "2.0",
+  "run_id": "transformer_smoke_20261217T185733",
+  "reviews": [
+    {
+      "paper_id": "p_0001",
+      "candidate_doi": "10.65215/ysbyhc05",
+      "source": "https://api.crossref.org/works/10.65215/ysbyhc05",
+      "title_match": true,
+      "first_author_match": true,
+      "candidate_year": 2025,
+      "candidate_type": "posted-content",
+      "decision": "REJECTED_AS_CANONICAL_DOI",
+      "reason": "The candidate repeats the paper title and authors but is a 2025 posted-content registration, not the original 2017 arXiv/NeurIPS work. Keep arXiv:1706.03762v7 as the canonical identifier and do not import this DOI."
+    },
+    {
+      "paper_id": "p_0002",
+      "candidate_doi": "10.18653/v1/N19-1423",
+      "source": "https://api.crossref.org/works/10.18653/v1/N19-1423",
+      "title_match": true,
+      "first_author_match": true,
+      "candidate_year": 2019,
+      "candidate_type": "proceedings-article",
+      "decision": "ACCEPTED_PUBLISHED_VERSION_DOI",
+      "reason": "Exact title and full author list match; first author is Jacob Devlin; the 2019 NAACL publication is within the protocol's one-year version tolerance relative to the 2018 arXiv record."
+    },
+    {
+      "paper_id": "p_0003",
+      "candidate_doi": "10.65525/svup.9788199778009.2026.224-230",
+      "source": "https://api.crossref.org/works/10.65525/svup.9788199778009.2026.224-230",
+      "title_match": true,
+      "first_author_match": false,
+      "candidate_year": 2026,
+      "candidate_type": "book-chapter",
+      "candidate_first_author": "Sourav Malakar",
+      "decision": "REJECTED",
+      "reason": "The title matches, but the author, year, and publication type do not match Brown et al. (2020). Do not import this DOI."
+    }
+  ],
+  "semantic_scholar": {
+    "status": "error",
+    "reason": "HTTP 429 during secondary verification; no Semantic Scholar evidence was used and no further retry was made."
+  },
+  "primary_identity_result": {
+    "verified": 3,
+    "source": "arXiv abstract pages and arXiv Atom API with exact title/author/arXiv-ID binding"
+  }
+}

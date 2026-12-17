@@ -1,0 +1,42 @@
+{
+  "schema_version": "1.0",
+  "branch": "deploy/kimi-work-windows-v1",
+  "validation_date": "2026-12-17",
+  "baseline_commit": "9c76c84a523464ea3e4be047a141199f3a190879",
+  "offline_unit_tests": {
+    "passed": 20,
+    "failed": 0
+  },
+  "deployment_script": {
+    "path": "scripts/verify_windows_setup.py",
+    "offline_result": "PASS",
+    "online_result": "PASS",
+    "online_identity_verified": 3,
+    "online_pdfs_downloaded": 3,
+    "online_a_grade_evidence": 3
+  },
+  "public_example": "examples/transformer-foundations-smoke-test",
+  "papers": [
+    "arXiv:1706.03762v7",
+    "arXiv:1810.04805v2",
+    "arXiv:2005.14165v4"
+  ],
+  "deliverables": {
+    "docx": {
+      "path": "examples/transformer-foundations-smoke-test/delivery/Transformer_三篇论文证据化验收.docx",
+      "sha256": "4d4cced6dce0095d7c4ff51e299913e29497014ecc54367d56955f53d40dfeb5",
+      "validation": "PASSED; 25 parts XSD + semantic checks; no warnings",
+      "rendered_pages": 6,
+      "content_loss": 0
+    },
+    "pdf": {
+      "path": "examples/transformer-foundations-smoke-test/delivery/Transformer_三篇论文证据化验收.pdf",
+      "sha256": "64063247004f5eec2445d9a0749244143bfcba57a1a3893a04d43a963fbbcd6c",
+      "rendered_pages": 5,
+      "inspect_warnings": 0,
+      "link_annotations": 16
+    }
+  },
+  "original_pdfs_included": false,
+  "credentials_or_personal_configuration_included": false
+}

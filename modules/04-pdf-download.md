@@ -10,7 +10,7 @@ You are downloading PDFs for all references in the enriched reference list. The 
 
 - [ ] `_workspace/02_references.json` exists with enrichment data
 - [ ] Output directory `_pdfs/` exists and is writable
-- [ ] Pipeline config loaded
+- [ ] Canonical config loaded from `{output_dir}/review_config.json`
 
 ### Download Priority Cascade
 
@@ -110,20 +110,20 @@ Batch C (Low confidence): 2/7 downloaded (29%)
 Total: 35/47 downloaded (74%)
 
 Failed downloads:
-- [ref_id] Author et al. "Title" — All sources exhausted
-- [ref_id] Author et al. "Title" — Paywalled, no OA version found
+- [paper_id] Author et al. "Title" — All sources exhausted
+- [paper_id] Author et al. "Title" — Paywalled, no OA version found
 ```
 
 ### Missing PDF Document Generation
 
 For references where ALL download sources fail, generate a placeholder Word document:
 
-Save to `_pdfs/MISSING_{ref_id}.docx` containing:
+Save to `_pdfs/MISSING_{paper_id}.docx` containing:
 
 ```
 MISSING PAPER INFORMATION
 
-Reference: [ref_id]
+Reference: [paper_id]
 Title: {title}
 Authors: {authors}
 Year: {year}
@@ -164,7 +164,7 @@ Save download manifest to `_workspace/04_download_manifest.json`:
   "success_rate": "74%",
   "downloads": [
     {
-      "ref_id": 1,
+      "paper_id": "p_0001",
       "filename": "zhang_2023_example.pdf",
       "source": "arxiv",
       "size_bytes": 1234567,
@@ -173,7 +173,7 @@ Save download manifest to `_workspace/04_download_manifest.json`:
   ],
   "failed_references": [
     {
-      "ref_id": 5,
+      "paper_id": "p_0005",
       "title": "Paywalled Paper",
       "attempted_sources": ["publisher", "unpaywall", "semantic_scholar", "web_search"],
       "failure_reasons": ["403 Forbidden", "No OA version", "No PDF link", "No results"]

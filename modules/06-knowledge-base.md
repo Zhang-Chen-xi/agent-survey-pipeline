@@ -88,9 +88,10 @@ If `_workspace/02_references.json` and `_references/references.bib` exist:
 1. Copy verified references into `control/library.bib`
 2. For each verified reference, create a stub wiki page in `wiki/papers/`
 
-**Wiki page template** (`wiki/papers/{bibkey}.md`):
+**Wiki page template** (`wiki/papers/{paper_id}.md`):
 ```markdown
 ---
+paper_id: {paper_id}
 bibkey: {bibkey}
 title: "{title}"
 authors: [{author_list}]
@@ -141,13 +142,13 @@ These rules govern ALL knowledge base operations:
 
 1. **Never delete a wiki page** — only mark as deprecated
 2. **Never overwrite user edits** — append or merge, never replace
-3. **BibTeX is the source of truth** — wiki pages derive from BibTeX entries
-4. **Every paper gets exactly one wiki page** — identified by BibTeX key
+3. **The canonical v2 literature envelope is the source of truth** — BibTeX and wiki pages derive from its `paper_id` records
+4. **Every paper gets exactly one wiki page** — identified by stable `paper_id`; `bibkey` is only a derived rendering key
 5. **Frontmatter is machine-managed** — do not edit YAML frontmatter manually
 6. **Raw PDFs are never modified** — read-only after ingest
 7. **Project trees are isolated** — changes in one project don't affect others
 8. **Changelog is append-only** — never edit past entries
 9. **Index is rebuilt from disk** — if index.yml is corrupted, rebuild from wiki pages
-10. **Cross-references use BibTeX keys** — never use titles or DOIs as internal links
+10. **Cross-references use `paper_id`** — never use titles, DOIs, or mutable rendering keys as internal links
 11. **All timestamps are ISO-8601 UTC** — consistent dating
 12. **Stub pages are valid** — a page with only frontmatter is acceptable

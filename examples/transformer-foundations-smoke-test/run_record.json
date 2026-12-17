@@ -1,0 +1,36 @@
+{
+  "schema_version": "2.0",
+  "run_id": "transformer_smoke_20261217T185733",
+  "input_revision": 1,
+  "current_phase": 5,
+  "phases_completed": [
+    0,
+    1,
+    2,
+    4,
+    5
+  ],
+  "pending_user_decisions": [],
+  "corpus_size": 3,
+  "verified_citations": 3,
+  "outline_approved": true,
+  "approval_basis": "User explicitly approved a three-open-access-paper end-to-end smoke test; the fixed outline was a validation fixture",
+  "last_checkpoint": "2026-12-17T19:39:28+08:00",
+  "phase_3_status": "skipped_optional_no_library_write",
+  "delivery": {
+    "docx_validation": "PASS",
+    "docx_visual_pages": 6,
+    "pdf_validation": "PASS",
+    "pdf_visual_pages": 5,
+    "citation_rendering": "3/3 resolved; unknown p_9999 blocked without partial output"
+  },
+  "one_time_permission_grants": [
+    {
+      "permission": "dependency_install",
+      "scope": "npm install playwright@1.66.0 into a unique system-temporary directory",
+      "granted_by": "User explicitly requested installing Playwright during this run",
+      "browser_install": false,
+      "global_configuration_changed": false
+    }
+  ]
+}

@@ -43,7 +43,7 @@ Known trap (observed in the wild): a PubMed parsing path that walks all `Article
 
 ## 4. Permission Gates
 
-Six named permissions control all external or destructive side effects. They live in `review_config.json` as booleans and default to **false**:
+Six named permissions control all external or destructive side effects. They live in `{output_dir}/review_config.json` as booleans and default to **false**. The only checkpoint file is `{output_dir}/_workspace/review_progress.json`; legacy `pipeline_config.json` and `pipeline_state.json` names must not be introduced into new runs:
 
 ```json
 {
@@ -84,7 +84,8 @@ All modules exchange literature through one envelope:
     {
       "paper_id": "p_0001",
       "title": "...", "authors": [], "year": 2024, "venue": "...",
-      "doi": null, "pmid": null, "arxiv_id": null,
+      "type": "journal", "bibkey": null,
+      "doi": null, "pmid": null, "pmcid": null, "arxiv_id": null,
       "abstract": "...",
       "url": "...", "source": "...",
       "verification_status": "pending",
@@ -99,7 +100,7 @@ All modules exchange literature through one envelope:
 }
 ```
 
-`paper_id` is the stable internal key: assigned once, never recycled, and referenced by citations, evidence records, and wiki pages.
+`paper_id` is the stable internal key: assigned once, never recycled, and referenced by citations, evidence records, and wiki pages. `bibkey` is a derived rendering key, never a replacement for `paper_id`. `pmid` and `pmcid` are distinct namespaces and must never be substituted for one another. Legacy `references` / `ref_id` input must be migrated explicitly with `scripts/migrate_references.py`; readers must reject unknown shapes rather than silently producing an empty corpus.
 
 ## 7. Citation Placeholders
 

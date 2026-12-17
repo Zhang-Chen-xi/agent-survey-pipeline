@@ -82,7 +82,7 @@ def crossref_search_title(title: str, mailto: str = "") -> Optional[dict]:
     
     params = urllib.parse.urlencode({
         "query.title": title,
-        "select": "DOI,title,author,container-title,published-print,volume,page",
+        "select": "DOI,title,author,container-title,published-print,published-online,published,issued,volume,page",
         "rows": "1"
     })
     url = f"https://api.crossref.org/works?{params}"
@@ -144,6 +144,55 @@ def title_similarity(t1: str, t2: str) -> float:
     return len(intersection) / len(union)
 
 
+def identifier_binding(entry: dict, metadata: dict) -> dict:
+    """Check first-author and year binding in addition to title similarity."""
+    first_author = entry.get("author", "").split(" and ")[0].strip()
+    if "," in first_author:
+        expected_surname = first_author.split(",", 1)[0]
+    else:
+        expected_surname = first_author.split()[-1] if first_author else ""
+    expected_surname = re.sub(r"[^\w]", "", expected_surname.lower())
+
+    authors = metadata.get("author") or metadata.get("authors") or []
+    actual_surname = ""
+    if authors:
+        author = authors[0]
+        if isinstance(author, dict):
+            actual_surname = author.get("family", "")
+            if not actual_surname and author.get("name"):
+                actual_surname = author["name"].split()[-1]
+        elif isinstance(author, str):
+            actual_surname = author.split()[-1]
+    actual_surname = re.sub(r"[^\w]", "", actual_surname.lower())
+
+    entry_year_match = re.search(r"\d{4}", str(entry.get("year", "")))
+    entry_year = int(entry_year_match.group(0)) if entry_year_match else None
+    metadata_year = metadata.get("year")
+    if metadata_year is None:
+        for field in ("published-print", "published-online", "published", "issued"):
+            date_parts = metadata.get(field, {}).get("date-parts", [])
+            if date_parts and date_parts[0]:
+                metadata_year = date_parts[0][0]
+                break
+    try:
+        metadata_year = int(metadata_year) if metadata_year is not None else None
+    except (TypeError, ValueError):
+        metadata_year = None
+
+    return {
+        "author_match": bool(expected_surname and actual_surname and expected_surname == actual_surname),
+        "year_match": bool(
+            entry_year is not None
+            and metadata_year is not None
+            and abs(entry_year - metadata_year) <= 1
+        ),
+        "entry_first_surname": expected_surname,
+        "candidate_first_surname": actual_surname,
+        "entry_year": entry_year,
+        "candidate_year": metadata_year,
+    }
+
+
 def verify_entry(entry: dict, mailto: str = "") -> dict:
     """Verify a single BibTeX entry."""
     result = {
@@ -165,16 +214,19 @@ def verify_entry(entry: dict, mailto: str = "") -> dict:
             cr_title = " ".join(cr.get("title", []))
             sim = title_similarity(title, cr_title)
             
-            if sim > 0.85:
+            binding = identifier_binding(entry, cr)
+            if sim > 0.85 and binding["author_match"] and binding["year_match"]:
                 result["status"] = "VERIFIED"
                 result["details"]["crossref"] = True
                 result["details"]["title_match"] = sim
+                result["details"]["identifier_binding"] = binding
             else:
                 result["status"] = "SUSPICIOUS"
                 result["hallucination_type"] = "PH"
-                result["details"]["crossref_title_mismatch"] = True
+                result["details"]["crossref_title_mismatch"] = sim <= 0.85
                 result["details"]["crossref_title"] = cr_title
                 result["details"]["similarity"] = sim
+                result["details"]["identifier_binding"] = binding
         elif cr and "error" in cr:
             result["details"]["crossref_error"] = cr["error"]
         time.sleep(0.2)  # Rate limit courtesy
@@ -185,10 +237,20 @@ def verify_entry(entry: dict, mailto: str = "") -> dict:
         if cr_search and "error" not in cr_search:
             cr_title = " ".join(cr_search.get("title", []))
             sim = title_similarity(title, cr_title)
-            if sim > 0.85:
+            binding = identifier_binding(entry, cr_search)
+            if sim > 0.85 and binding["author_match"] and binding["year_match"]:
                 result["status"] = "VERIFIED"
                 result["details"]["crossref_search"] = True
                 result["details"]["found_doi"] = cr_search.get("DOI", "")
+                result["details"]["identifier_binding"] = binding
+            elif sim > 0.85:
+                result["details"]["crossref_candidate_rejected"] = {
+                    "doi": cr_search.get("DOI", ""),
+                    "reason": "Title matched, but first-author or year binding failed",
+                    "identifier_binding": binding,
+                }
+        elif cr_search and "error" in cr_search:
+            result["details"]["crossref_search_error"] = cr_search["error"]
         time.sleep(0.2)
     
     # Step 3: Semantic Scholar check
@@ -197,20 +259,29 @@ def verify_entry(entry: dict, mailto: str = "") -> dict:
         if s2 and "error" not in s2:
             s2_title = s2.get("title", "")
             sim = title_similarity(title, s2_title)
-            if sim > 0.85:
+            binding = identifier_binding(entry, s2)
+            if sim > 0.85 and binding["author_match"] and binding["year_match"]:
                 if result["status"] == "UNVERIFIED":
                     result["status"] = "VERIFIED"
                 result["details"]["semantic_scholar"] = True
                 result["details"]["s2_citations"] = s2.get("citationCount", 0)
+                result["details"]["s2_identifier_binding"] = binding
+            elif sim > 0.85:
+                result["details"]["s2_candidate_rejected"] = {
+                    "reason": "Title matched, but first-author or year binding failed",
+                    "identifier_binding": binding,
+                }
             elif sim > 0.5:
                 result["details"]["s2_partial_match"] = s2_title
+        elif s2 and "error" in s2:
+            result["details"]["semantic_scholar_error"] = s2["error"]
         time.sleep(0.5)  # S2 rate limit
     
-    # Classification
+    # No match, timeout, or missing DOI is not proof of fabrication.
     if result["status"] == "UNVERIFIED":
-        # Could be TF or just not indexed
-        if not doi and not result["details"].get("semantic_scholar"):
-            result["hallucination_type"] = "POSSIBLE_TF"
+        result["details"]["review_note"] = (
+            "No authoritative match confirmed; preserve the record and review manually"
+        )
     
     return result
 
@@ -249,7 +320,11 @@ def main():
     }
     
     # Save JSON
-    Path(args.output).write_text(json.dumps(summary, indent=2, ensure_ascii=False))
+    output_path = Path(args.output)
+    output_path.parent.mkdir(parents=True, exist_ok=True)
+    output_path.write_text(
+        json.dumps(summary, indent=2, ensure_ascii=False), encoding="utf-8"
+    )
     print(f"\nJSON report saved to {args.output}")
     
     # Save Markdown

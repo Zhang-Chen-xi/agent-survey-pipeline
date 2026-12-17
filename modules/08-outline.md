@@ -107,8 +107,8 @@ Save to `_workspace/08_outline.md`:
 
 ## Section 1: Introduction (~{N} words)
 ### 1.1 Motivation
-- {key point} [cite: bibkey1, bibkey2]
-- {key point} [cite: bibkey3]
+- {key point} [cite: {REF:p_0001}, {REF:p_0002}]
+- {key point} [cite: {REF:p_0003}]
 ### 1.2 Scope and Contribution
 - Contribution 1: ...
 - Contribution 2: ...
@@ -117,7 +117,7 @@ Save to `_workspace/08_outline.md`:
 
 ## Section 2: {Title} (~{N} words)
 ### 2.1 {Subsection}
-- {argument} [cite: bibkey4]
+- {argument} [cite: {REF:p_0004}]
 - Table 1: {description}
 ...
 
@@ -127,8 +127,8 @@ Save to `_workspace/08_outline.md`:
 - Figure 2: Timeline of developments (Section 2)
 
 ## Literature Allocation
-- Section 1 cites: [bibkeys] (N papers)
-- Section 2 cites: [bibkeys] (N papers)
+- Section 1 cites: [paper_ids] (N papers)
+- Section 2 cites: [paper_ids] (N papers)
 ...
 ```
 

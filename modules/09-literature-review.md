@@ -12,7 +12,7 @@ You are writing a literature review or survey paper. This is the core writing mo
 2. **NEVER invent data or statistics.** If the exact number is not in your verified sources, say "studies suggest" rather than inventing a percentage.
 3. **NEVER attribute a claim to a paper that doesn't make it.** Verify the paper actually says what you're citing it for.
 4. **"Rather incomplete than fake."** A survey with 45 verified papers is infinitely better than one with 50 papers where 5 are hallucinated.
-5. **Every citation must trace back to `_references/references.bib`** via BibTeX key. No ad-hoc references.
+5. **Every citation must trace back to the canonical v2 literature envelope** via `{REF:paper_id}`. BibTeX keys are derived only during delivery rendering. No ad-hoc references.
 
 ### Pre-flight Check
 
@@ -61,13 +61,13 @@ Write in academic prose following these principles:
 ### {Subsection: Approach Category A}
 
 {Topic sentence introducing this category}.
-Early work by {author} \cite{bibkey1} established...
-This was extended by \cite{bibkey2} who...
-A fundamentally different approach was proposed by \cite{bibkey3},
+Early work by {author} {REF:p_0001} established...
+This was extended by {REF:p_0002} who...
+A fundamentally different approach was proposed by {REF:p_0003},
 which {key innovation}.
 
 **Comparison.** The key distinction between these approaches lies in...
-While \cite{bibkey1} achieves {result}, \cite{bibkey3} demonstrates
+While {REF:p_0001} achieves {result}, {REF:p_0003} demonstrates
 {contrasting result}, suggesting that {analysis}.
 
 ### {Subsection: Approach Category B}
@@ -80,10 +80,10 @@ While \cite{bibkey1} achieves {result}, \cite{bibkey3} demonstrates
 **Step 2c: Citation Verification During Writing**
 
 As you write each citation:
-1. Look up the BibTeX key in `_references/references.bib`
+1. Look up `paper_id` in the canonical v2 literature envelope
 2. Confirm the paper exists and is verified
-3. Confirm the claim you're making is consistent with the paper's actual content (check wiki page if available)
-4. Use the correct citation command for the target format (LaTeX `\cite{}`, Word `[1]`, etc.)
+3. Confirm the claim you're making is consistent with the paper's actual content (check wiki page and evidence record if available)
+4. Write `{REF:paper_id}` in the source manuscript. Convert to LaTeX `\cite{}`, Word `[1]`, or another target format only immediately before delivery; unknown IDs must fail the build
 
 If you cannot verify a citation mid-writing:
 - Write `[CITATION NEEDED: topic description]` as a placeholder
@@ -122,7 +122,7 @@ When a paper is important but unavailable (no PDF, paywalled):
 
 ```
 User Decision Required:
-Paper "{title}" ({bibkey}) is identified as important for Section {N}
+Paper "{title}" ({paper_id}) is identified as important for Section {N}
 but no full text is available.
 
 Options:
@@ -143,7 +143,7 @@ Save the literature review to `_workspace/09_literature_review.md`:
 {150-250 word abstract}
 
 ## 1. Introduction
-{full text with \cite{bibkey} citations}
+{full text with {REF:paper_id} citations}
 
 ## 2. {Section Title}
 {full text}
@@ -166,7 +166,7 @@ Save the literature review to `_workspace/09_literature_review.md`:
 ### Quality Gates
 
 - [ ] All sections written per outline
-- [ ] Zero fabricated citations (every `\cite{}` maps to a verified BibTeX entry)
+- [ ] Zero fabricated citations (every `{REF:paper_id}` maps to a verified canonical paper record)
 - [ ] Citation density appropriate throughout
 - [ ] Critical analysis present (not just summaries)
 - [ ] [CITATION NEEDED] placeholders clearly flagged

@@ -9,7 +9,7 @@ You are performing Phase 1 of the literature discovery pipeline. Your goal is to
 ### Pre-flight Check
 
 Before starting, verify:
-- [ ] Pipeline config loaded from `_workspace/pipeline_config.json`
+- [ ] Canonical config loaded from `{output_dir}/review_config.json`
 - [ ] Web search is available
 - [ ] User has specified the research topic and scope
 
@@ -85,11 +85,11 @@ After collecting results from all sources:
 3. Match on title similarity (Levenshtein distance < 5 after normalization = likely same paper)
 4. When duplicates found: merge metadata, keep all source URLs, prefer the version with DOI
 
-#### Step 4: Evidence Grading
+#### Step 4: Corpus Priority (Not Claim-Evidence Grading)
 
-Classify each discovered paper:
+Classify each discovered paper for reading priority only. These labels do not establish paper validity or claim support; A/B/C claim-evidence grades remain governed by `shared/evidence-protocol.md`:
 
-| Grade | Criteria | Action |
+| Priority | Criteria | Action |
 |-------|----------|--------|
 | **Strong** | Peer-reviewed journal, high citation count (>50), from top venue | Must include |
 | **Moderate** | Conference paper, moderate citations (10-50), relevant methodology | Include in review |
@@ -111,14 +111,14 @@ Output a structured report to `_workspace/01_search_report.md`:
 
 ## Corpus Summary
 
-### Strong Evidence (N papers)
+### Strong Corpus Priority (N papers)
 1. [Author et al., Year] Title. *Venue*. DOI: xxx. Citations: N. [Source]
    - Relevance: [1-sentence relevance note]
 
-### Moderate Evidence (N papers)
+### Moderate Corpus Priority (N papers)
 ...
 
-### Emerging Evidence (N papers)
+### Emerging Corpus Priority (N papers)
 ...
 
 ## Search Gaps
@@ -162,6 +162,6 @@ If certain search sources are unavailable:
 Before proceeding to the next module:
 - [ ] At least 15 papers discovered (for Standard depth)
 - [ ] Deduplication complete
-- [ ] Evidence grading applied
+- [ ] Corpus priority assigned without conflating it with A/B/C claim-evidence grades
 - [ ] Search gaps documented
 - [ ] Report saved to `_workspace/01_search_report.md`

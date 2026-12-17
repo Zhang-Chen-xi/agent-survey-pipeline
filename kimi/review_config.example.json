@@ -1,0 +1,21 @@
+{
+  "schema_version": "2.0",
+  "topic": "",
+  "scope": "",
+  "languages": [
+    "en",
+    "zh"
+  ],
+  "citation_style": "gbt7714",
+  "language": "zh",
+  "output_dir": ".",
+  "crossref_mailto": "",
+  "permissions": {
+    "external_submission": false,
+    "background_monitor": false,
+    "connector_changes": false,
+    "browser_control": false,
+    "dependency_install": false,
+    "library_write": false
+  }
+}

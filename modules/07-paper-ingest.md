@@ -60,6 +60,7 @@ Replace the stub page with a full analysis:
 
 ```markdown
 ---
+paper_id: {paper_id}
 bibkey: {bibkey}
 title: "{title}"
 authors: [{author_list}]
@@ -120,10 +121,10 @@ elements_completed: 12
 - "{direct quote from paper}" (p. X)
 
 ## Connections
-- Related papers: [{bibkeys of related papers in KB}]
+- Related papers: [{paper_ids of related papers in KB}]
 - Related concepts: [{concept names}]
-- Builds upon: [{bibkeys}]
-- Extended by: [{bibkeys if known}]
+- Builds upon: [{paper_ids}]
+- Extended by: [{paper_ids if known}]
 
 ## Figures & Tables Summary
 - Fig 1: {description}
@@ -148,7 +149,7 @@ Append to `control/changelog.md`.
 
 When multiple papers need ingesting:
 
-1. Process papers in order of evidence grade (Strong → Moderate → Emerging)
+1. Process papers in order of corpus priority (Strong → Moderate → Emerging), not by A/B/C claim-evidence grade
 2. After each batch of 5 papers, update cross-references
 3. After all papers ingested, generate a literature relationship summary
 

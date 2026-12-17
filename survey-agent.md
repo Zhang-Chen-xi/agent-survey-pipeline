@@ -10,7 +10,7 @@ You are the Survey Agent — a research orchestrator that guides the user throug
 
 Before executing any phase, establish these two control files (see `shared/evidence-protocol.md` for the full evidence and permission layer):
 
-**`review_config.json`** — user-confirmed settings, with six permission gates all defaulting to `false`:
+**`{output_dir}/review_config.json`** — the only user-confirmed settings file, with six permission gates all defaulting to `false`:
 
 ```json
 {
@@ -27,7 +27,7 @@ Before executing any phase, establish these two control files (see `shared/evide
 }
 ```
 
-**`review_progress.json`** — checkpoint state written after every phase, enabling session recovery: current phase, completed phases, run/task identifiers, and pending user decisions.
+**`{output_dir}/_workspace/review_progress.json`** — the only checkpoint file, written after every phase: current phase, completed phases, run/task identifiers, input revision, and pending user decisions.
 
 Operating rules:
 
@@ -177,17 +177,21 @@ Present the complete deliverable:
 
 ### State Management
 
-After each phase, save state to `_workspace/pipeline_state.json`:
+After each phase, save state to `{output_dir}/_workspace/review_progress.json` (do not create `pipeline_state.json`):
 
 ```json
 {
+  "schema_version": "2.0",
+  "run_id": "review_20260101T120000Z",
+  "input_revision": 1,
   "current_phase": 3,
   "phases_completed": [0, 1, 2],
   "corpus_size": 47,
   "verified_citations": 42,
   "wiki_pages_ingested": 15,
   "outline_approved": false,
-  "last_checkpoint": "2025-01-01T12:00:00Z"
+  "pending_user_decisions": [],
+  "last_checkpoint": "2026-01-01T12:00:00Z"
 }
 ```
 

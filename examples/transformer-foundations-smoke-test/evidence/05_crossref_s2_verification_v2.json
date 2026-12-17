@@ -1,0 +1,75 @@
+{
+  "total": 3,
+  "verified": 1,
+  "suspicious": 0,
+  "unverified": 2,
+  "verified_pct": "33.3%",
+  "results": [
+    {
+      "bibkey": "vaswani2017attention",
+      "title": "Attention Is All You Need",
+      "doi": "",
+      "status": "UNVERIFIED",
+      "hallucination_type": null,
+      "details": {
+        "crossref_candidate_rejected": {
+          "doi": "10.65215/ysbyhc05",
+          "reason": "Title matched, but first-author or year binding failed",
+          "identifier_binding": {
+            "author_match": true,
+            "year_match": false,
+            "entry_first_surname": "vaswani",
+            "candidate_first_surname": "vaswani",
+            "entry_year": 2017,
+            "candidate_year": null
+          }
+        },
+        "semantic_scholar_error": "HTTP Error 429: ",
+        "review_note": "No authoritative match confirmed; preserve the record and review manually"
+      }
+    },
+    {
+      "bibkey": "devlin2018bert",
+      "title": "BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding",
+      "doi": "",
+      "status": "VERIFIED",
+      "hallucination_type": null,
+      "details": {
+        "crossref_search": true,
+        "found_doi": "10.18653/v1/n19-1423",
+        "identifier_binding": {
+          "author_match": true,
+          "year_match": true,
+          "entry_first_surname": "devlin",
+          "candidate_first_surname": "devlin",
+          "entry_year": 2018,
+          "candidate_year": 2019
+        },
+        "semantic_scholar_error": "HTTP Error 429: "
+      }
+    },
+    {
+      "bibkey": "brown2020language",
+      "title": "Language Models are Few-Shot Learners",
+      "doi": "",
+      "status": "UNVERIFIED",
+      "hallucination_type": null,
+      "details": {
+        "crossref_candidate_rejected": {
+          "doi": "10.65525/svup.9788199778009.2026.224-230",
+          "reason": "Title matched, but first-author or year binding failed",
+          "identifier_binding": {
+            "author_match": false,
+            "year_match": false,
+            "entry_first_surname": "brown",
+            "candidate_first_surname": "malakar",
+            "entry_year": 2020,
+            "candidate_year": null
+          }
+        },
+        "semantic_scholar_error": "HTTP Error 429: ",
+        "review_note": "No authoritative match confirmed; preserve the record and review manually"
+      }
+    }
+  ]
+}

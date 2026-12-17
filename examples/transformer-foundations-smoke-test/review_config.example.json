@@ -1,0 +1,21 @@
+{
+  "schema_version": "2.0",
+  "topic": "Transformer 架构、双向预训练与少样本语言模型",
+  "scope": "3 篇指定 arXiv 开放获取论文的端到端流水线验收；不构成完整或系统性综述",
+  "languages": [
+    "zh",
+    "en"
+  ],
+  "citation_style": "gbt7714",
+  "language": "zh",
+  "output_dir": ".",
+  "crossref_mailto": "",
+  "permissions": {
+    "external_submission": false,
+    "background_monitor": false,
+    "connector_changes": false,
+    "browser_control": false,
+    "dependency_install": false,
+    "library_write": false
+  }
+}

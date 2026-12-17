@@ -9,10 +9,11 @@
 ## Rules for Writing Modules
 
 ### Rule 1: No Citation Without Verification
-Before writing ANY citation `\cite{bibkey}` or `[N]`:
-1. Confirm `bibkey` exists in `_references/references.bib`
-2. Confirm the entry has `resolution_status: VERIFIED` or `CORRECTED`
+Before writing ANY `{REF:paper_id}` citation:
+1. Confirm `paper_id` exists in the canonical v2 literature envelope
+2. Confirm the entry has `verification_status: VERIFIED` or `CORRECTED`
 3. If not found or not verified, write `[CITATION NEEDED]` instead
+4. Convert to `\cite{bibkey}` or `[N]` only during delivery rendering; an unknown `paper_id` must fail the build
 
 ### Rule 2: No Invented Statistics
 Before writing ANY numerical claim:
@@ -46,7 +47,7 @@ A claim's evidence must reach the grade its weight demands — see `evidence-pro
 
 After writing any section, self-check:
 
-- [ ] Every `\cite{}` / `[N]` maps to a verified BibTeX entry
+- [ ] Every `{REF:paper_id}` maps to a verified canonical paper record; rendered `\cite{}` / `[N]` citations preserve that mapping
 - [ ] No statistics without source attribution
 - [ ] No methodology claims not found in cited papers
 - [ ] No quotes that I cannot trace to a source
