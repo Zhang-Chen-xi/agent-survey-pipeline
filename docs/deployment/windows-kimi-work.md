@@ -40,6 +40,7 @@
 在 Git Bash、PowerShell 或 CMD 中执行：
 
 ```bash
+mkdir "%USERPROFILE%\Projects"
 cd "%USERPROFILE%\Projects"
 git clone --branch deploy/kimi-work-windows-v1 --single-branch https://github.com/Zhang-Chen-xi/agent-survey-pipeline.git
 cd agent-survey-pipeline
@@ -48,6 +49,7 @@ cd agent-survey-pipeline
 Git Bash 路径写法：
 
 ```bash
+mkdir -p "$USERPROFILE/Projects"
 cd "$USERPROFILE/Projects"
 git clone --branch deploy/kimi-work-windows-v1 --single-branch https://github.com/Zhang-Chen-xi/agent-survey-pipeline.git
 cd agent-survey-pipeline
