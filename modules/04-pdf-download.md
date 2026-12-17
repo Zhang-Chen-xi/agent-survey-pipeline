@@ -11,10 +11,26 @@ You are downloading PDFs for all references in the enriched reference list. The 
 - [ ] `_workspace/02_references.json` exists with enrichment data
 - [ ] Output directory `_pdfs/` exists and is writable
 - [ ] Canonical config loaded from `{output_dir}/review_config.json`
+- [ ] The user has been explicitly asked for known key-paper PDFs and claim-relevant supplementary materials
+- [ ] `_workspace/materials_manifest.json` is initialized under `shared/evidence-protocol.md` §9
+
+### Tier 0 — User-Supplied Main Texts and Supplements
+
+At the start of acquisition, ask:
+
+> Please provide the key primary-paper PDFs and any supplementary appendices, protocols, tables, or data needed to support the central claims. If a key item cannot be supplied, choose whether to wait, replace/narrow the source scope, or continue with an explicitly evidence-limited draft.
+
+For each supplied file:
+
+1. Preserve the original; copy the working file into the non-synchronized project.
+2. Bind title, authors, year, version, and identifiers to the intended `paper_id`; do not infer identity from filename alone.
+3. Record source as user-supplied, acquisition notes, SHA-256, `material_id`, and main-text/supplement relationships in the materials manifest.
+4. Validate by material type: PDFs require `%PDF-` plus non-empty usable extraction or rendered-page/OCR inspection; Office, CSV, HTML/JATS, images, and data files require the corresponding parser/read-back, OCR, schema, or content checks. A stored but unreadable file is not available full text.
+5. Keep author-reported provenance separate from checks actually performed by the agent.
 
 ### Download Priority Cascade
 
-For EACH reference that needs a PDF, attempt sources in this order. Move to the next source only when the current one fails.
+For EACH reference that still needs a PDF, attempt sources in this order. Move to the next source only when the current one fails.
 
 **Tier 1 — Direct open access (no authentication):**
 
@@ -59,14 +75,29 @@ def download_pdf(reference, source):
     response = http_get(url, timeout=30, follow_redirects=True)
     
     if response.status == 200:
-        content_type = response.headers.get('Content-Type', '')
-        if 'pdf' in content_type or response.content[:5] == b'%PDF-':
+        # Transport/container success only; full text remains pending unified intake.
+        if response.content[:5] == b'%PDF-':
             filename = sanitize_filename(reference)
             save_to(f'_pdfs/{filename}.pdf', response.content)
-            return DownloadResult(success=True, source=source, path=filename)
+            return DownloadResult(downloaded=True, container_valid=True,
+                                  fulltext_status='pending_intake',
+                                  source=source, path=filename)
     
-    return DownloadResult(success=False, source=source, error=response.status)
+    return DownloadResult(downloaded=False, container_valid=False,
+                          fulltext_status='none', source=source, error=response.status)
 ```
+
+### Unified Material Intake
+
+Every acquisition route—user upload, helper script, direct HTTPS, repository, MCP, CLI, or authorized browser—produces only a raw candidate until it passes the same intake:
+
+1. Bind title, authors, year, version, and identifiers to the intended `paper_id`.
+2. Compute SHA-256 and register main-text/supplement/data relationships in `_workspace/materials_manifest.json`.
+3. Set `container_valid` from file-format checks, `identity_verified` from metadata binding, and `text_readable` from extraction/parser/read-back checks as three distinct fields.
+4. Set full text to `available` only when the relevant container, identity, and readability checks all pass. Otherwise retain `pending_intake`, `unreadable`, `identity_unverified`, or another explicit non-available state.
+5. Link each supported claim to a verbatim evidence record and locator. Neither transport success nor `container_valid` is claim support.
+
+The optional `scripts/download_pdfs.py` helper performs raw download/container acquisition only. Its `success` field must never be interpreted as completed identity verification, readable full text, or a passed materials gate.
 
 ### File Naming Convention
 
@@ -142,6 +173,10 @@ Suggested Actions:
 Generated: {timestamp}
 ```
 
+### Critical-Paper Blocking Rule
+
+For a critical paper whose main text or necessary supplement remains unavailable, add an explicit pending user decision and retain the appropriate `[FULL TEXT REQUIRED:paper_id]` state. Generating a missing-paper document is a recovery record, not a successful download, a passed materials gate, or permission to write dependent A-grade claims.
+
 ### Safety Rules
 
 1. **URL safety**: Only download from HTTP/HTTPS URLs. Reject `file://`, `javascript:`, `data:` schemes.
@@ -168,7 +203,12 @@ Save download manifest to `_workspace/04_download_manifest.json`:
       "filename": "zhang_2023_example.pdf",
       "source": "arxiv",
       "size_bytes": 1234567,
-      "verified_pdf": true
+      "container_valid": true,
+      "identity_verified": true,
+      "text_readable": true,
+      "fulltext_status": "available",
+      "material_id": "m_0001",
+      "materials_manifest_registered": true
     }
   ],
   "failed_references": [
@@ -184,8 +224,10 @@ Save download manifest to `_workspace/04_download_manifest.json`:
 
 ### Quality Gates
 
-- [ ] Download manifest saved
-- [ ] All downloaded files verified as valid PDFs
-- [ ] Missing paper documents generated for failures
-- [ ] Success rate reported to user
+- [ ] Download manifest saved with separate container, identity, readability, and full-text states
+- [ ] Every acquired file passes the same unified material intake regardless of source
+- [ ] All available full texts are registered in the materials manifest with SHA-256 and material relationships
+- [ ] `container_valid` or helper-script `success` is never treated as identity verification or claim support
+- [ ] Missing paper documents generated for failures and critical gaps remain pending user decisions
+- [ ] Success rate reported as transport/container acquisition, distinct from usable-full-text rate
 - [ ] Failed references clearly documented with recovery suggestions

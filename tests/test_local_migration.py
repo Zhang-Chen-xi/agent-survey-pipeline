@@ -1,6 +1,8 @@
 from __future__ import annotations
 
 import json
+import re
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -14,6 +16,7 @@ sys.path.insert(0, str(SCRIPTS))
 
 import download_pdfs  # noqa: E402
 import verify_bib  # noqa: E402
+import verify_windows_setup  # noqa: E402
 from generate_bib import generate_entry, make_bibkey  # noqa: E402
 from literature_schema import (  # noqa: E402
     LiteratureSchemaError,
@@ -154,6 +157,10 @@ class HelperScriptTests(unittest.TestCase):
         ) as pmc_mock, mock.patch.object(download_pdfs.time, "sleep"):
             result = download_pdfs.download_reference(paper, tmp)
         self.assertTrue(result["success"])
+        self.assertTrue(result["container_valid"])
+        self.assertFalse(result["identity_verified"])
+        self.assertFalse(result["text_readable"])
+        self.assertEqual(result["fulltext_status"], "pending_intake")
         self.assertEqual(result["paper_id"], "p_0001")
         self.assertEqual(pmc_mock.call_args.args[0], "PMC123")
         self.assertNotEqual(pmc_mock.call_args.args[0], "999999")
@@ -266,7 +273,7 @@ class CitationRenderingTests(unittest.TestCase):
 class LocalTemplateTests(unittest.TestCase):
     def test_all_permissions_default_off(self):
         config = json.loads((ROOT / "kimi" / "review_config.example.json").read_text(encoding="utf-8"))
-        self.assertEqual(len(config["permissions"]), 6)
+        self.assertEqual(set(config["permissions"]), verify_windows_setup.PERMISSION_NAMES)
         self.assertTrue(all(value is False for value in config["permissions"].values()))
 
     def test_progress_template_preserves_pending_decisions(self):
@@ -280,6 +287,125 @@ class LocalTemplateTests(unittest.TestCase):
         self.assertIn("review_config.json", entry)
         self.assertIn("review_progress.json", entry)
         self.assertIn("{REF:paper_id}", entry)
+
+
+class WorkflowContractTests(unittest.TestCase):
+    def copy_contract_inputs(self, root: Path) -> None:
+        relatives = {
+            "kimi/review_config.example.json",
+            "kimi/review_progress.example.json",
+            *verify_windows_setup.WORKFLOW_REQUIREMENTS.keys(),
+        }
+        for relative in relatives:
+            target = root / relative
+            target.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(ROOT / relative, target)
+
+    def test_comment_and_fence_only_protocols_do_not_pass(self):
+        requirements = verify_windows_setup.WORKFLOW_REQUIREMENTS["shared/collaboration-protocol.md"]
+        for mode in ("comment", "fence"):
+            with self.subTest(mode=mode), tempfile.TemporaryDirectory() as tmp:
+                root = Path(tmp)
+                self.copy_contract_inputs(root)
+                lines = []
+                for heading, phrases in requirements.items():
+                    lines.append(heading)
+                    payload = " ".join(phrases)
+                    if mode == "comment":
+                        lines.append(f"<!-- {payload} -->")
+                    else:
+                        lines.extend(["```text", payload, "```"])
+                (root / "shared/collaboration-protocol.md").write_text("\n".join(lines), encoding="utf-8")
+                with self.assertRaisesRegex(RuntimeError, "Workflow contract is incomplete"):
+                    verify_windows_setup.workflow_contract_checks(root)
+
+    def test_unexpected_permission_name_is_rejected(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            self.copy_contract_inputs(root)
+            path = root / "kimi/review_config.example.json"
+            config = json.loads(path.read_text(encoding="utf-8"))
+            config["permissions"].pop("external_submission")
+            config["permissions"]["unexpected_gate"] = False
+            path.write_text(json.dumps(config), encoding="utf-8")
+            with self.assertRaisesRegex(RuntimeError, "six named permissions"):
+                verify_windows_setup.workflow_contract_checks(root)
+
+    def test_inconsistent_progress_defaults_are_rejected(self):
+        cases = {
+            "negative_draft": {"draft_revision": -7},
+            "invalid_output": {"output_revision": "invalid"},
+            "premature_disclosure": {"ai_disclosure_status": "complete"},
+            "premature_reminder": {"ai_disclosure_user_reminded_at": "2026-01-01T00:00:00Z"},
+            "string_review_rounds": {"review_rounds": ""},
+            "object_action_log": {"external_action_log": {}},
+            "non_null_verification_hash": {
+                "independent_verification": {
+                    "status": "not_started",
+                    "draft_sha256": "not-a-hash",
+                    "output_sha256": None,
+                }
+            },
+        }
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            self.copy_contract_inputs(root)
+            path = root / "kimi/review_progress.example.json"
+            original = json.loads(path.read_text(encoding="utf-8"))
+            for name, changes in cases.items():
+                with self.subTest(name=name):
+                    damaged = json.loads(json.dumps(original))
+                    damaged.update(changes)
+                    path.write_text(json.dumps(damaged), encoding="utf-8")
+                    with self.assertRaises(RuntimeError):
+                        verify_windows_setup.workflow_contract_checks(root)
+
+            for field in (
+                "review_rounds",
+                "external_action_log",
+                "ai_disclosure_user_reminded_at",
+                "independent_verification",
+            ):
+                with self.subTest(missing=field):
+                    damaged = json.loads(json.dumps(original))
+                    del damaged[field]
+                    path.write_text(json.dumps(damaged), encoding="utf-8")
+                    with self.assertRaises(RuntimeError):
+                        verify_windows_setup.workflow_contract_checks(root)
+
+            for field in ("status", "draft_sha256", "output_sha256"):
+                with self.subTest(missing_verification=field):
+                    damaged = json.loads(json.dumps(original))
+                    del damaged["independent_verification"][field]
+                    path.write_text(json.dumps(damaged), encoding="utf-8")
+                    with self.assertRaises(RuntimeError):
+                        verify_windows_setup.workflow_contract_checks(root)
+
+    def test_missing_orchestrators_are_rejected(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            for relative in verify_windows_setup.REQUIRED_DEPLOYMENT_FILES:
+                path = root / relative
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_text("placeholder", encoding="utf-8")
+            verify_windows_setup.require_files(root)
+            for relative in ("survey-agent.md", "paper-agent.md"):
+                with self.subTest(relative=relative):
+                    path = root / relative
+                    path.unlink()
+                    with self.assertRaisesRegex(RuntimeError, relative):
+                        verify_windows_setup.require_files(root)
+                    path.write_text("placeholder", encoding="utf-8")
+
+    def test_survey_state_example_preserves_extended_fields(self):
+        text = (ROOT / "survey-agent.md").read_text(encoding="utf-8")
+        match = re.search(r"### State Management.*?```json\s*(.*?)```", text, flags=re.DOTALL)
+        self.assertIsNotNone(match)
+        example = json.loads(match.group(1))
+        template = json.loads((ROOT / "kimi/review_progress.example.json").read_text(encoding="utf-8"))
+        self.assertTrue(set(template).issubset(example))
+        self.assertEqual(example["independent_verification"], template["independent_verification"])
+        self.assertIn("merge only the fields", text)
 
 
 if __name__ == "__main__":

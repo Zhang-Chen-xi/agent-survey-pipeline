@@ -40,15 +40,18 @@ The pipeline was refined through real-world use: writing survey papers, managing
 │  └── modules/13-stats-analysis.md     → Statistical analysis       │
 │                                                                      │
 │  Phase 5: Quality & Delivery                                        │
-│  ├── modules/14-review.md             → Multi-dim paper review     │
+│  ├── modules/14-review.md             → Internal adversarial review │
 │  ├── modules/15-originality.md        → Originality check          │
 │  ├── modules/16-pdf-delivery.md       → PDF generation             │
-│  └── modules/17-docx-delivery.md      → DOCX generation            │
+│  ├── modules/17-docx-delivery.md      → DOCX generation            │
+│  ├── modules/18-airaxiv-review.md     → Optional public AI review  │
+│  └── modules/19-extension-interface.md → Adapter contract          │
 │                                                                      │
 │  Shared Protocols & Utilities                                       │
 │  ├── shared/citation-protocol.md      → Citation verification spec  │
 │  ├── shared/evidence-protocol.md      → Evidence grades & gates (v2)│
 │  ├── shared/anti-hallucination.md     → Anti-fabrication rules      │
+│  ├── shared/collaboration-protocol.md → Disclosure & provenance     │
 │  ├── shared/writing-standards.md      → Academic writing standards  │
 │  └── shared/reference-formats.md      → BibTeX/GB-T/APA/IEEE       │
 │                                                                      │
@@ -64,6 +67,8 @@ The pipeline was refined through real-world use: writing survey papers, managing
 On the `local/kimi-work` branch, start with `kimi/ENTRY.md`. It defines the canonical v2/configuration contract, local capability routing, permission gates, and the research-project template. The adapter is project-local and does not register a global skill.
 
 For a new Windows + Kimi Work machine, use the `deploy/kimi-work-windows-v1` branch and follow `docs/deployment/windows-kimi-work.md`. It includes offline and three-paper online verification commands, measured troubleshooting fixes, and a sanitized public example.
+
+The optional review/collaboration layer adds a key-materials gate, default synchronized AI disclosure, bounded internal adversarial review with fresh independent verification, an explicitly authorized AiraXiv public-preprint review loop, and a generic extension interface. See `docs/deployment/course-paper-retrospective.md` for the measured single-run retrospective and `docs/roadmap/integration-candidates.md` for unprobed future adapters. None of these additions enables an external action by default.
 
 ## Quick Start
 

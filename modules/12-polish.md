@@ -6,14 +6,16 @@
 
 You are polishing academic writing for publication. Improve clarity, precision, and academic tone without altering the author's meaning or claims.
 
+Before editing, read `shared/collaboration-protocol.md`. Preserve the AI disclosure as a protected synchronization section and update it after the polishing batch to reflect the actual tool, scope, and human review. Do not remove or claim human verification that did not occur. Any substantive claim change triggers the material, citation, anti-hallucination, and independent-review gates again.
+
 ### Polishing Dimensions
 
 Apply these improvements in order:
 
 #### 1. Precision
-- Replace vague claims with specifics: "improves performance" → "improves accuracy by 3.2%"
-- Add evidence markers: "This method works" → "Experiments demonstrate that this method..."
-- Remove hedging where evidence is strong: "might suggest" → "demonstrates"
+- Replace vague claims with source-verified specifics. "Improves performance" may become "improves accuracy by 3.2%" **only** when the cited evidence actually reports accuracy and 3.2%; never invent a number to make prose concrete.
+- Add evidence markers supported by the actual study design: "This method works" → "Experiments demonstrate that this method..." only when experiments were performed and retrieved.
+- Remove unnecessary hedging only when evidence strength supports the change; do not convert association, abstract-only evidence, or a single case into demonstrated causation.
 
 #### 2. Conciseness
 - Eliminate redundancy: "due to the fact that" → "because"
@@ -70,7 +72,10 @@ Then produce the full polished document.
 ### Quality Gates
 
 - [ ] No meaning altered
-- [ ] All claims preserved
+- [ ] No number, causal statement, or evidence-strengthening phrase added without verified support
+- [ ] All claims preserved or explicitly returned to the evidence/revision workflow
 - [ ] Academic tone consistent
 - [ ] Transition quality improved
 - [ ] Citation formatting untouched
+- [ ] AI disclosure preserved and synchronized to the actual polishing work
+- [ ] Collaboration log and draft revision updated

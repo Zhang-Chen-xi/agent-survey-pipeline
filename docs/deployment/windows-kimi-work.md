@@ -32,6 +32,8 @@
 - `pdftoppm`：PDF 页面预览。
 - Node.js：Word 或 HTML→PDF 工具需要时使用。
 - Playwright：仅 HTML→PDF 路线需要；不要因为一个 PDF 就全局安装。
+- AiraXiv MCP：仅在用户选择可选公开外审时探测；不属于部署必需能力，离线验证绝不真实上传。
+- 其他 MCP／CLI／本地技能：按 `modules/19-extension-interface.md` 逐项探测，路线图中的候选不视为已安装。
 
 不要默认把仓库或研究数据放进 OneDrive、Google Drive、Dropbox 等同步目录。盘符不代表本地性，例如本机实测中 `G:` 实际是 Google Drive。
 
@@ -75,7 +77,8 @@ python scripts/verify_windows_setup.py
 - v2 文献池、3 条 BibTeX 生成。
 - `paper_id` 引用渲染。
 - 未知 `p_9999` 阻断且无部分输出。
-- 六项权限默认关闭。
+- 六项权限默认关闭，外审／协作／扩展路线不预置许可。
+- 关键材料、默认 AI 披露、内部对抗审稿、独立验证和 AiraXiv 公开风险条款的离线契约检查。
 - 全部离线单元测试。
 
 成功标志：
@@ -175,6 +178,7 @@ export PLAYWRIGHT_CHROMIUM_PATH="<existing-chromium-executable>"
 - 在线模式下三篇 PDF 均有效，三条 A 级引文逐字匹配。
 - 最终 Agent 交付还需 DOCX 验证通过、PDF inspect 无未解释异常、无 `{REF:...}` 残留。
 - 权限默认关闭，一次性授权写入 `review_progress.json`，不把单次许可变成长期许可。
+- 工作流契约检查通过只表示提示词和默认状态完整，不表示 AiraXiv、研飞、Zotero、科研通或任何候选技能已经安装、授权或在线验证。
 
 本分支的证明范围是“指定 Windows 环境下的可重复部署与三篇论文验收”，不是所有数据库、网络、版式或 Kimi Work 版本都能获得相同结果。
 
@@ -183,3 +187,19 @@ export PLAYWRIGHT_CHROMIUM_PATH="<existing-chromium-executable>"
 提示词、JSON schema、证据协议和 Python 脚本不依赖 Windows 专有 API；部署脚本仅使用 Python 标准库和可选的 `pdftotext`。在其他桌面系统上可尝试用 `python3` 替换 `python`，用 `$TMPDIR` 或系统临时目录替换 `%LOCALAPPDATA%`，并改用 POSIX 路径。
 
 但本分支只实际验证了 Windows + Kimi Work。macOS、Linux、其他 Node／Chromium 组合及不同 Word 渲染器的输出尚未实测，不应把“代码可移植”写成“部署已验证”。文档生成应始终通过对应平台的实际输出检查，不能复用本机的页数和视觉结论。
+
+## 11. 课程论文实战复盘与可选外审
+
+一次真实课程综述运行暴露了原流程的三个薄弱点：关键 PDF／补充材料提供过晚、内部审稿与外部评审的来源容易混淆、AI 披露若只在末尾补写就容易与实际操作脱节。对应改进已经接入：
+
+- 初始化时显式索取关键主文和补充材料，并用 `_workspace/materials_manifest.json` 管理身份、版本、哈希、可读性和论断支持。
+- `modules/14-review.md` 使用有限轮次的内部子代理对抗审稿；最后由未参与起草和前述审稿的新子代理独立验证。
+- `modules/18-airaxiv-review.md` 将 AiraXiv 作为**可选公开预印本外审路线**，每次新投稿、版本更新、失败后的再次外发或公开评论都单独授权。
+- `shared/collaboration-protocol.md` 让 AI 披露默认进入草稿，并随人机实际修改、审稿和公开发布同步。
+- `modules/19-extension-interface.md` 和 `docs/roadmap/integration-candidates.md` 保留通用扩展边界及后续候选，不暗示候选工具已安装。
+
+完整脱敏复盘见 `docs/deployment/course-paper-retrospective.md`。该复盘记录了一次有效运行，不构成多项目性能基准，也不把外部 AI 分数解释为论文质量、同行评审或实验有效性的保证。
+
+**公开风险：**AiraXiv 上传不是私有审稿。即使先进入后台审核，论文和元数据之后仍可能公开并被第三方缓存、索引或复制；删除、撤回和新版本不能保证旧副本完全消失。课程论文应先由用户确认教师／机构口径。授权必须针对具体目标、PDF 哈希和版本，并在 `create_upload` 或任何内容离机前取得。上传前另建脱敏公开副本，剥离课程行政信息、学校封面和查重页；作者姓名与 AI 署名按用户明确的发表意图确认。
+
+外部评审意见只能触发全文核查和修改建议，不能直接成为科学证据。若根据意见改稿，应重新执行材料、引用、反幻觉和独立验证门；如需再上传版本，则重新确认范围、额度、风险和文件哈希。默认不创建后台轮询任务。

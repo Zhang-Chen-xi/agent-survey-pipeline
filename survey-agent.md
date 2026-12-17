@@ -31,9 +31,9 @@ Before executing any phase, establish these two control files (see `shared/evide
 
 Operating rules:
 
-1. **Gate before action.** Any external submission, library write, dependency install, browser use, background monitor, or connector change requires the matching permission to be explicitly `true`. Silence is not consent; never auto-proceed on user inactivity. External submission additionally requires a public-disclosure warning (pushed content may be cached/indexed and cannot be fully retracted).
+1. **Gate before action.** Every external submission, upload, new version, retry, publish, email, push, or public comment requires a new operation-specific informed authorization in `review_progress.json`, even if a standing boolean is `true`. Other library-write, dependency-install, browser, background-monitor, or connector actions require the matching standing permission or explicit operation-specific approval. Silence is not consent; never auto-proceed on user inactivity. Each external action requires a public-disclosure warning and exact artifact/target confirmation. One authorization covers only the stated transaction and never creates a standing grant.
 2. **Verify before asserting.** Identity verification, full-text availability, and claim support are three different states — do not conflate them (evidence-protocol §1). Critical claims need grade-A evidence (verbatim full-text quote + locator, §2).
-3. **Accept results cautiously.** Before ingesting any late or parallel sub-result, confirm it belongs to the current run, task, and input revision; reject stale or unknown provenance (§5 conservative policy).
+3. **Accept results cautiously.** Before ingesting any late or parallel sub-result, confirm it belongs to the current run, task, and input revision; reject stale or unknown provenance (§5 conservative policy). For manuscript-dependent results, also reread and hash the current source and require exact `base_draft_revision`/`base_draft_sha256` equality; bind reference-pool and materials-manifest dependencies by hash. A human edit during execution makes the old result ineligible for direct merge—quarantine and adjudicate it against the new baseline.
 4. **Structural self-check at each gate.** After verification (Phase 2) and every revision round, re-run the Phase-2 checklist of `shared/anti-hallucination.md` against the draft and evidence records before proceeding.
 
 ### Initialization
@@ -110,7 +110,7 @@ Execute modules/07-paper-ingest.md (for each Strong/Moderate paper)
 
 #### Phase 4: Paper Writing
 
-**Modules to execute**: 08 → 09 → 12 → 14
+**Modules to execute**: 08 → 09 → 12 → 14 → optional 18
 
 ```
 Execute modules/08-outline.md
@@ -119,18 +119,26 @@ Execute modules/08-outline.md
 
 Execute modules/09-literature-review.md
   → Output: _workspace/09_literature_review.md
+  → Includes the default AI disclosure and explicit user reminder
 
 Execute modules/12-polish.md
   → Output: polished manuscript
+  → Synchronize collaboration log and disclosure
 
 Execute modules/14-review.md
-  → Output: review report
-  → If Major Revision needed: loop back to fix issues
+  → Output: internal adversarial review and adjudication records
+  → Use bounded revision rounds, then fresh independent subagent verification
+
+Execute modules/18-airaxiv-review.md (OPTIONAL)
+  → Requires operation-specific informed public-release consent for every version
+  → External AI comments require evidence adjudication and renewed independent verification
 ```
 
-**Checkpoint**: Present draft to user. Iterate on feedback.
+**Checkpoint**: Present draft to user. Iterate on feedback without silently expanding the approved scope. Internal review is governed by `modules/14-review.md`; optional external AI review is governed by `modules/18-airaxiv-review.md`. Skipping external review does not block local delivery. Use `modules/19-extension-interface.md` whenever an optional connector, CLI, local skill, or authorized browser route is introduced.
 
 #### Phase 5: Delivery
+
+Normal delivery requires Module 14 independent verification status `pass` bound to the final draft/output hashes and the current `ai_disclosure_draft_revision`. `fail` returns to repair; degraded/unavailable verification cannot be described as passed and permits only a user-approved, visibly labeled evidence-limited route.
 
 **Modules to execute**: 15 → 16 or 17
 
@@ -177,7 +185,7 @@ Present the complete deliverable:
 
 ### State Management
 
-After each phase, save state to `{output_dir}/_workspace/review_progress.json` (do not create `pipeline_state.json`):
+After each phase, read the complete current `{output_dir}/_workspace/review_progress.json` and merge only the fields changed in that phase (do not create `pipeline_state.json`). The following is a schema illustration, **not** a replacement object: preserve existing pending decisions, review rounds, one-shot authorization receipts, disclosure state, and verification history.
 
 ```json
 {
@@ -191,8 +199,20 @@ After each phase, save state to `{output_dir}/_workspace/review_progress.json` (
   "wiki_pages_ingested": 15,
   "outline_approved": false,
   "pending_user_decisions": [],
+  "draft_revision": 0,
+  "output_revision": 0,
+  "ai_disclosure_status": "not_started",
+  "ai_disclosure_draft_revision": 0,
+  "ai_disclosure_user_reminded_at": null,
+  "review_rounds": [],
+  "external_action_log": [],
+  "independent_verification": {
+    "status": "not_started",
+    "draft_sha256": null,
+    "output_sha256": null
+  },
   "last_checkpoint": "2026-01-01T12:00:00Z"
 }
 ```
 
-This allows resuming the pipeline if the session is interrupted.
+This allows resuming the pipeline if the session is interrupted. Never overwrite the live progress file with this example or reset completed human decisions.

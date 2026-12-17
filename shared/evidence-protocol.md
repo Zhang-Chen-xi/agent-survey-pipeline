@@ -109,3 +109,25 @@ Drafts cite with `{REF:paper_id}` placeholders, not hand-written numbers. Final 
 ## 8. Scope Honesty
 
 This protocol grounds PRISMA-S-style reporting discipline (documented searches, provenance, degradation logs) but does **not** claim to be a full systematic-review engine. If the user asks for a systematic review, meta-analysis, or protocol registration, say what this pipeline does and does not cover before starting.
+
+## 9. Key-Materials Gate
+
+At initialization, explicitly ask the user for known seed papers, primary studies behind central claims, and the supplements needed to interpret methods, additional experiments, tables, or numerical results. User-supplied materials are an acquisition route, not automatically verified evidence: copy them into the non-synchronized project without changing the originals, then bind identity/version, compute hashes, and test extraction or read the rendered pages.
+
+Track materials in `{output_dir}/_workspace/materials_manifest.json` with `run_id`, `input_revision`, and a `materials` array. Each material should include a stable `material_id`, optional `paper_id`, kind (`main_pdf`, `supplement`, `data`, or `other`), project-local path, SHA-256, provenance, version identity, full-text status, and the claim identifiers it supports.
+
+Rules:
+
+1. A missing critical main text blocks the A-grade claims that depend on it. Use `[FULL TEXT REQUIRED:paper_id]` and request the PDF or another readable full text.
+2. A main PDF does not establish support for claims located only in a supplement. The relevant supplement must be retrieved and read or those claims remain blocked.
+3. If the user chooses to wait, replace a source, narrow scope, or continue with an abstract-level draft, record that decision. A waiver is not `verified` and cannot raise an evidence grade.
+4. New materials, changed hashes, new claims, or replacement references invalidate the affected earlier audit. Re-run identity, material, citation, and claim-support checks before delivery.
+5. A formally delivered draft with unresolved critical gaps must be visibly labeled evidence-limited; do not call it verified or publication-ready.
+
+## 10. Review Sources and One-Shot External Authorizations
+
+AI reviews and human reviewer comments are revision inputs, not evidence grades. Internal subagent review remains internal even when independent instances are used. External AI review, including AiraXiv, may identify questions but cannot itself support a factual, numerical, novelty, or safety claim. Record an `accept/reject/defer` decision and independently verify every accepted scientific change.
+
+The six booleans in `review_config.json` are standing defaults, not a substitute for operation-specific consent. A one-shot authorization is a single authorized external transaction recorded in `review_progress.json` with service, operation, target, exact artifact hash, revision, warning acknowledged, timestamp, and completion state. It expires after that transaction or when the artifact, target, or operation changes. Keep the standing permission `false` unless the user intentionally requests a broader setting; silence never changes either record.
+
+For manuscript/PDF uploads, consent precedes the first upload-session creation or other content transmission, not merely the final publish call. See `modules/18-airaxiv-review.md` for the optional public-preprint route.

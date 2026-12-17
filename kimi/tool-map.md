@@ -17,8 +17,11 @@
 | PDF delivery | Existing PDF capability; LaTeX only when already appropriate | DOCX-based route if no LaTeX stack is present | `dependency_install` before adding tools |
 | Statistical analysis | Existing managed Python; R when appropriate | Keep code, data lineage, and actual output with the project | `dependency_install` before adding packages |
 | Persistent knowledge base | Project-local Markdown/BibTeX structure | Keep disabled when only a one-off survey is requested | `library_write` |
-| External push / submission | Not part of normal local migration | Require a separate operation-specific request and disclosure warning | `external_submission` |
-| Background monitoring | Not required by the pipeline | Create only for an explicit recurring or delayed user request | `background_monitor` |
+| AiraXiv public reads | Probe existing MCP; `get_api_key_info` for account/capability state when external review is being considered | Public paper/review/comment queries are read-only; unavailable authentication stays an error | `connector_changes` before adding/changing the connector |
+| AiraXiv submission/update | `modules/18-airaxiv-review.md`; two-step PDF upload then `submit_paper` or `update_paper` | Consent precedes `create_upload` or any content transfer; one exact PDF hash/version/target per authorization; public-release copy and current quota required | `external_submission` for every new submission, version, retry, or comment |
+| Optional extension adapters | `modules/19-extension-interface.md`; probe MCP, CLI, local skill, then authorized browser fallback | Candidates in `docs/roadmap/integration-candidates.md` are not installed capabilities; preserve evidence and disclosure contracts | Union of connector/install/browser/library/external/background gates as applicable |
+| External push / submission (non-AiraXiv) | Not part of normal local migration | Require a separate operation-specific request, exact target/artifact, and disclosure warning | `external_submission` |
+| Background monitoring | Not required by the pipeline | Create only for an explicit recurring or delayed user request; no implicit AiraXiv polling | `background_monitor` |
 
 ## Local Baseline Policy
 

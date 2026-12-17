@@ -11,7 +11,11 @@ You are writing a complete academic research manuscript. This module produces a 
 - [ ] Outline approved (`_workspace/08_outline.md`)
 - [ ] Literature review drafted (Module 09) or user-provided
 - [ ] All references verified (Module 05)
+- [ ] Key main texts and claim-relevant supplements pass the materials gate (`shared/evidence-protocol.md` §9)
+- [ ] `shared/collaboration-protocol.md` is loaded and the default AI disclosure is initialized
 - [ ] Statistical analysis complete (Module 13) if applicable
+
+Explicitly request missing critical PDFs or supplements before drafting dependent claims. User-approved scope changes or evidence-limited drafting remain explicitly labeled and never upgrade the evidence state.
 
 ### Agent Team Simulation
 
@@ -96,13 +100,15 @@ Flag any broken links in the chain.
 
 ### Output
 
-Save to `_workspace/10_manuscript.md` with all sections.
+Save to `_workspace/10_manuscript.md` with all sections. Include an unnumbered `AI Use and Human–AI Collaboration Disclosure` after the References by default, following `shared/collaboration-protocol.md` and the venue's required placement. Explicitly remind the user that this disclosure is present and must reflect actual use. Keep project-local synchronization in `_workspace/ai_use_disclosure.md` and `_logs/collaboration_log.jsonl`.
 
 ### Quality Gates
 
 - [ ] Complete IMRaD structure
 - [ ] Hypothesis-analysis-results-discussion chain validated
 - [ ] All citations verified
+- [ ] Key-materials gate passes for all critical claims
+- [ ] AI disclosure is present, synchronized to actual work, and explicitly flagged to the user
 - [ ] Statistical reporting follows APA format
 - [ ] Abstract reflects actual content
 - [ ] Title is informative and specific

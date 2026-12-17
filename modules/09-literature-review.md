@@ -19,7 +19,11 @@ You are writing a literature review or survey paper. This is the core writing mo
 - [ ] Outline approved (`_workspace/08_outline.md`)
 - [ ] Citation verification complete (`_workspace/05_verification_report.md`)
 - [ ] All TF/IH hallucinations removed from reference list
+- [ ] `_workspace/materials_manifest.json` satisfies the key-materials gate for every critical claim
+- [ ] `shared/collaboration-protocol.md` is loaded and the default AI disclosure is initialized
 - [ ] Wiki pages ingested (recommended for deep analysis)
+
+If a critical main text or necessary supplement is missing, explicitly request it from the user and mark `[FULL TEXT REQUIRED:paper_id]`. Do not draft an A-grade claim around that gap. Replacement, omission, scope narrowing, or continuation as an evidence-limited draft requires an explicit user decision.
 
 ### Writing Workflow
 
@@ -82,7 +86,7 @@ While {REF:p_0001} achieves {result}, {REF:p_0003} demonstrates
 As you write each citation:
 1. Look up `paper_id` in the canonical v2 literature envelope
 2. Confirm the paper exists and is verified
-3. Confirm the claim you're making is consistent with the paper's actual content (check wiki page and evidence record if available)
+3. Confirm a claim-specific evidence record exists with grade A/B/C and a locator; read the underlying source quote, not merely a wiki summary. A wiki page is only an index and cannot supply support by itself. If no evidence record exists, stop the claim and add the appropriate `[CITATION NEEDED]` or `[FULL TEXT REQUIRED]` placeholder—there is no "if available" exception.
 4. Write `{REF:paper_id}` in the source manuscript. Convert to LaTeX `\cite{}`, Word `[1]`, or another target format only immediately before delivery; unknown IDs must fail the build
 
 If you cannot verify a citation mid-writing:
@@ -118,19 +122,19 @@ Write these LAST (after all body sections):
 
 ### Handling Inaccessible Key Papers
 
-When a paper is important but unavailable (no PDF, paywalled):
+When a paper is important but unavailable (no PDF, paywalled), the default recovery request is:
 
-```
-User Decision Required:
-Paper "{title}" ({paper_id}) is identified as important for Section {N}
-but no full text is available.
+> Please provide the key PDF and any supplement needed for the claims in Section {N}. The current evidence cannot support an A-grade statement about this paper.
 
-Options:
-1. [Cite by metadata only] — Use title/abstract from Crossref/S2, cite with ⚠️ marker
-2. [Find replacement] — Search for a similar accessible paper
-3. [Skip this paper] — Remove from this section
-4. [User provides PDF] — Wait for user to upload
-```
+Record one explicit user decision:
+
+1. **Wait for full text** — retain `[FULL TEXT REQUIRED:paper_id]` and block dependent critical claims.
+2. **Find a replacement** — repeat identity, full-text, citation, and claim-support verification.
+3. **Narrow scope or skip the paper** — update the approved outline and remove dependent claims.
+4. **Continue with abstract-level evidence only** — weaken the statement to the official abstract, add an `Abstract` locator and grade B; this is not permitted for critical claims.
+5. **Deliver an evidence-limited draft** — retain visible warnings and do not label it verified or publication-ready.
+
+A user waiver is not full-text verification. The key-materials gate remains binding after every later revision or material hash change.
 
 ### Output
 
@@ -155,6 +159,9 @@ Save the literature review to `_workspace/09_literature_review.md`:
 ## References
 {auto-generated from cited BibTeX entries}
 
+## AI Use and Human–AI Collaboration Disclosure
+{default draft disclosure following shared/collaboration-protocol.md; use explicit pending markers rather than invented claims}
+
 ---
 ## Writing Notes
 - Citations used: N
@@ -167,7 +174,10 @@ Save the literature review to `_workspace/09_literature_review.md`:
 
 - [ ] All sections written per outline
 - [ ] Zero fabricated citations (every `{REF:paper_id}` maps to a verified canonical paper record)
+- [ ] Critical claims pass the key-materials gate and carry grade-A evidence
 - [ ] Citation density appropriate throughout
 - [ ] Critical analysis present (not just summaries)
-- [ ] [CITATION NEEDED] placeholders clearly flagged
+- [ ] [CITATION NEEDED] and [FULL TEXT REQUIRED] placeholders clearly flagged and never silently removed
+- [ ] AI disclosure included by default, synchronized to actual work, and explicitly brought to the user's attention
+- [ ] Collaboration log and draft revision updated
 - [ ] Writing notes section complete

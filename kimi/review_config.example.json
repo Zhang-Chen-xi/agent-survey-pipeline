@@ -10,6 +10,9 @@
   "language": "zh",
   "output_dir": ".",
   "crossref_mailto": "",
+  "capabilities": {
+    "airaxiv_mcp": false
+  },
   "permissions": {
     "external_submission": false,
     "background_monitor": false,

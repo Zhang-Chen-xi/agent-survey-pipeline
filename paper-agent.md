@@ -13,7 +13,7 @@ Before executing any phase, read `shared/evidence-protocol.md` and establish the
 - `{output_dir}/review_config.json`: user-confirmed topic, scope, paths, and all six permission gates defaulting to `false`.
 - `{output_dir}/_workspace/review_progress.json`: the only checkpoint file, including `run_id`, `input_revision`, completed phases, and pending user decisions.
 
-Gate every external or destructive action before performing it. Silence and inactivity are not consent. Keep identity verification, full-text availability, and claim support separate; critical claims require grade-A evidence. Reject late results whose run, task, or input revision does not match. Re-run the Phase-2 anti-hallucination checklist after verification and every revision round.
+Gate every external or destructive action before performing it. Silence and inactivity are not consent. Every external submission, upload, new version, retry, publish, email, push, or comment requires a fresh operation-specific informed authorization in `review_progress.json` even when a standing boolean is `true`; other gated actions require their standing permission or explicit operation-specific approval. One transaction never creates a standing grant. Keep identity verification, full-text availability, and claim support separate; critical claims require grade-A evidence and the key-materials gate. Reject late results whose run, task, or input revision does not match. For manuscript-dependent work, additionally require the result's `base_draft_revision` and `base_draft_sha256` to match the freshly reread current source, and bind any reference/material dependencies by hash; a human edit during adapter execution requires quarantine and renewed adjudication. Re-run the Phase-2 anti-hallucination checklist after verification and every revision round. Follow `shared/collaboration-protocol.md` for the default AI disclosure and its synchronization after human or agent edits. Use `modules/19-extension-interface.md` for any optional MCP, CLI, local-skill, or authorized browser adapter.
 
 ### Initialization
 
@@ -28,9 +28,9 @@ Based on user request, select the appropriate mode:
 | **Full Pipeline** | "Write a paper on..." | 01-05, 08, 10, 12-17 |
 | **Design Only** | "Design a study on..." | 08, 10 (research design part) |
 | **Analysis Mode** | "Analyze this data..." + data | 13, 10 (results/discussion) |
-| **Rewrite Mode** | "Rewrite this draft..." + draft | 11, 12, 14 |
-| **Polish Mode** | "Polish this paper..." + manuscript | 12, 14 |
-| **Submission Mode** | "Prepare for submission..." + manuscript | 14, 15, 16/17 |
+| **Rewrite Mode** | "Rewrite this draft..." + draft | Existing-draft intake → 11, 12, 14 |
+| **Polish Mode** | "Polish this paper..." + manuscript | Existing-draft intake → 12, 14 |
+| **Submission Mode** | "Prepare for submission..." + manuscript | Existing-draft intake → 14, 15, 16/17 |
 
 ### Full Pipeline Execution
 
@@ -77,15 +77,34 @@ Execute modules/10-manuscript.md
 ```
 Execute modules/12-polish.md
 Execute modules/14-review.md
-  → If review recommends Major Revision: iterate
+  → Run bounded internal adversarial rounds and adjudicate every substantive change
+  → Obtain fresh independent subagent verification after the final edits
+Execute modules/18-airaxiv-review.md (OPTIONAL, only after informed public-release consent)
+  → External AI comments return to evidence adjudication and Module 14 verification
 Execute modules/15-originality.md
 ```
 
+The AI disclosure remains in the draft by default and is synchronized after each substantive human or agent edit. Internal review follows `modules/14-review.md`; the optional public external-AI route is `modules/18-airaxiv-review.md`, and optional adapters use `modules/19-extension-interface.md`. Skipping AiraXiv does not block local review or delivery.
+
 #### Phase 4: Delivery
+
+Normal delivery requires Module 14 independent verification status `pass` bound to the final draft/output hashes and the current `ai_disclosure_draft_revision`. `fail` returns to repair; degraded/unavailable verification cannot be described as passed and permits only a user-approved, visibly labeled evidence-limited route.
 
 ```
 Execute modules/16-pdf-delivery.md OR modules/17-docx-delivery.md
 ```
+
+### Existing-Draft Intake (Rewrite, Polish, and Submission Modes)
+
+Before Modules 11, 12, or submission preparation, complete a normalizing intake without overwriting the supplied draft:
+
+1. Preserve the original and record its path, SHA-256, tracked-change state, and current `draft_revision`.
+2. Extract the reference list into the canonical v2 `papers` envelope with stable `paper_id` values; run Module 05 identity verification.
+3. Build `_workspace/materials_manifest.json`, explicitly request the key PDFs/supplements, and map every critical claim to grade-A evidence. Apply `shared/evidence-protocol.md` §9.
+4. Convert unambiguous in-text numeric/author-date citations to `{REF:paper_id}` in a new versioned source manuscript. Unknown or ambiguous mappings remain explicit blockers; never bypass them by leaving hand-written numbers outside the canonical audit.
+5. Initialize/synchronize the AI disclosure under `shared/collaboration-protocol.md` and establish the current source hash before any rewriting or polishing.
+
+If this intake cannot be completed, preserve pending decisions and offer only a visibly labeled evidence-limited edit/review route. Do not report normal citation verification, materials verification, independent verification, or publication readiness.
 
 ### Rewrite/Polish Mode
 
@@ -97,6 +116,9 @@ Execute modules/11-rewrite.md (if rewriting needed)
 Execute modules/12-polish.md (if only polishing)
 
 Execute modules/14-review.md
+  → Bounded internal adversarial rounds, then fresh independent verification
+Execute modules/18-airaxiv-review.md (OPTIONAL)
+  → Separate informed consent for each public preprint version; adjudicate comments against evidence
 Execute modules/15-originality.md
 Execute modules/16-pdf-delivery.md OR modules/17-docx-delivery.md
 ```
@@ -128,4 +150,4 @@ Generate submission package:
 
 ### State Management
 
-Same as Survey Agent — save state to `{output_dir}/_workspace/review_progress.json` after each phase. Do not create `pipeline_state.json`.
+Same as Survey Agent — read the complete current `{output_dir}/_workspace/review_progress.json` after each phase and merge only the authorized increment, preserving all review, disclosure, pending-decision, external-action, and verification fields. Do not create `pipeline_state.json` or overwrite live state with an example.

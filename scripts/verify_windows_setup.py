@@ -57,32 +57,202 @@ def run(command: list[str], cwd: Path = REPO_ROOT) -> subprocess.CompletedProces
     return result
 
 
-def require_files() -> None:
-    required = [
-        "kimi/ENTRY.md",
-        "scripts/literature_schema.py",
-        "scripts/generate_bib.py",
-        "scripts/render_citations.py",
-        "examples/transformer-foundations-smoke-test/data/references-v2.json",
-        "examples/transformer-foundations-smoke-test/evidence/evidence_records.json",
-        "examples/transformer-foundations-smoke-test/source/09_literature_review_source.md",
-    ]
-    missing = [relative for relative in required if not (REPO_ROOT / relative).is_file()]
+PERMISSION_NAMES = frozenset({
+    "external_submission",
+    "background_monitor",
+    "connector_changes",
+    "browser_control",
+    "dependency_install",
+    "library_write",
+})
+
+REQUIRED_DEPLOYMENT_FILES = (
+    "kimi/ENTRY.md",
+    "kimi/project-AGENTS.template.md",
+    "kimi/review_config.example.json",
+    "kimi/review_progress.example.json",
+    "survey-agent.md",
+    "paper-agent.md",
+    "shared/collaboration-protocol.md",
+    "modules/00-init.md",
+    "modules/04-pdf-download.md",
+    "modules/09-literature-review.md",
+    "modules/10-manuscript.md",
+    "modules/11-rewrite.md",
+    "modules/14-review.md",
+    "modules/18-airaxiv-review.md",
+    "modules/19-extension-interface.md",
+    "docs/deployment/course-paper-retrospective.md",
+    "docs/roadmap/integration-candidates.md",
+    "scripts/literature_schema.py",
+    "scripts/generate_bib.py",
+    "scripts/render_citations.py",
+    "examples/transformer-foundations-smoke-test/data/references-v2.json",
+    "examples/transformer-foundations-smoke-test/evidence/evidence_records.json",
+    "examples/transformer-foundations-smoke-test/source/09_literature_review_source.md",
+)
+
+# Required prose is scoped to a real Markdown section. HTML comments and fenced
+# examples are ignored so a keyword-only shell cannot satisfy the contract.
+WORKFLOW_REQUIREMENTS = {
+    "shared/evidence-protocol.md": {
+        "## 9. Key-Materials Gate": ["materials_manifest.json", "A waiver is not `verified`", "supplement"],
+        "## 10. Review Sources and One-Shot External Authorizations": ["not evidence grades", "one-shot authorization", "consent precedes"],
+    },
+    "shared/collaboration-protocol.md": {
+        "## 1. Canonical Records": ["local_initialized", "ai_disclosure_draft_revision", "idempotent"],
+        "## 2. Synchronize After Every Substantive Change": ["preserve human changes", "Record what actually changed"],
+        "## 3. Disclosure Is a Default Draft Section": ["after the References", "Explicitly remind the user"],
+        "## 4. Lightweight Logs or Local Git for Large Projects": ["Do not run `git init`"],
+        "## 5. Final Synchronization Gate": ["final artifact read-back"],
+    },
+    "modules/00-init.md": {
+        "#### 2f. Key PDFs and Supplementary Materials (Explicit Request)": ["Please provide known seed papers", "materials_manifest.json"],
+        "#### 2g. Disclosure, Review, and External-Release Choices": ["local_initialized", "fresh independent verification", "every actual submission/update"],
+    },
+    "modules/04-pdf-download.md": {
+        "### Unified Material Intake": ["container_valid", "identity_verified", "text_readable", "pending_intake"],
+        "### Quality Gates": ["regardless of source", "pending user decisions"],
+    },
+    "modules/11-rewrite.md": {
+        "#### Step 1: Extract Draft Content Without Changing Revision State": ["never default to `--track-changes=accept`"],
+        "#### Step 3: Normalize the Reference System": ["{REF:paper_id}", "Ambiguous mappings remain visible blockers"],
+        "#### Step 5: Generate a Guarded, Versioned Document": ["reread and hash the current source"],
+    },
+    "modules/14-review.md": {
+        "### Independent Post-Revision Verification": ["fresh subagent", "`fail`: return", "`degraded` or `degraded/unavailable`"],
+        "### Quality Gates": ["returned `pass` for normal delivery"],
+    },
+    "modules/18-airaxiv-review.md": {
+        "## 2. Initialization and Read-Only Probe": ["get_api_key_info", "current account usage"],
+        "## 3. Mandatory Informed Consent Before Bytes Leave the Machine": ["create_upload", "cached, indexed", "another hash"],
+        "## 4. Build a Separate Public-Release Copy": ["unconditionally", "hard block before `create_upload`"],
+        "### Public Read-Back for Every New Submission and Update": ["first submission and every later version", "SHA-256", "Do not start default polling"],
+    },
+    "modules/19-extension-interface.md": {
+        "## 3. Adapter Result": ["base_draft_revision", "base_draft_sha256", "reread and hash the current source", "quarantine the result"],
+        "## 4. Permission Mapping": ["browser_control", "external_submission"],
+    },
+    "kimi/ENTRY.md": {
+        "## 3. Permission and Safety Contract": ["standing permission never substitutes", "operation-specific informed consent"],
+        "## 5. Evidence and Failure Rules": ["base_draft_sha256", "quarantine the result"],
+        "## 6. Delivery Gate": ["result of `pass`", "visibly labeled evidence-limited"],
+    },
+    "kimi/project-AGENTS.template.md": {
+        "## Delivery": ["status `pass`", "`fail` returns to repair", "user-approved, visibly labeled evidence-limited"],
+    },
+    "survey-agent.md": {
+        "*": ["modules/14-review.md", "modules/18-airaxiv-review.md", "modules/19-extension-interface.md", "base_draft_sha256", "merge only the fields"],
+    },
+    "paper-agent.md": {
+        "*": ["Existing-Draft Intake", "modules/14-review.md", "modules/18-airaxiv-review.md", "modules/19-extension-interface.md", "base_draft_sha256", "{REF:paper_id}", "publish, email, push"],
+    },
+}
+
+
+def require_files(root: Path = REPO_ROOT) -> None:
+    missing = [relative for relative in REQUIRED_DEPLOYMENT_FILES if not (root / relative).is_file()]
     if missing:
         raise RuntimeError(f"Deployment package is incomplete: {missing}")
+
+
+def markdown_sections(text: str) -> dict[str, str]:
+    """Return comment/fence-free prose by exact Markdown heading, plus '*'."""
+    text = re.sub(r"<!--.*?-->", "", text, flags=re.DOTALL)
+    cleaned: list[str] = []
+    fence: str | None = None
+    for line in text.splitlines():
+        marker = re.match(r"^\s*(```|~~~)", line)
+        if marker:
+            token = marker.group(1)
+            if fence is None:
+                fence = token
+            elif fence == token:
+                fence = None
+            continue
+        if fence is None:
+            cleaned.append(line)
+
+    sections: dict[str, list[str]] = {}
+    current = "*"
+    for line in cleaned:
+        heading = re.match(r"^(#{1,6})\s+(.+?)\s*#*\s*$", line)
+        if heading:
+            current = f"{heading.group(1)} {heading.group(2)}"
+            sections.setdefault(current, [])
+        else:
+            sections.setdefault(current, []).append(line)
+    result = {heading: "\n".join(lines) for heading, lines in sections.items()}
+    result["*"] = "\n".join(cleaned)
+    return result
+
+
+def workflow_contract_checks(root: Path = REPO_ROOT) -> list[str]:
+    """Static semantic non-regression checks; no network or external service test."""
+    config = json.loads((root / "kimi" / "review_config.example.json").read_text(encoding="utf-8"))
+    permissions = config.get("permissions", {})
+    if set(permissions) != PERMISSION_NAMES or not all(value is False for value in permissions.values()):
+        raise RuntimeError("Exactly the six named permissions must exist and default to false")
+    if config.get("capabilities", {}).get("airaxiv_mcp") is not False:
+        raise RuntimeError("AiraXiv capability must default to unavailable/unprobed")
+
+    progress = json.loads((root / "kimi" / "review_progress.example.json").read_text(encoding="utf-8"))
+    required_progress_fields = {
+        "draft_revision",
+        "output_revision",
+        "ai_disclosure_status",
+        "ai_disclosure_draft_revision",
+        "ai_disclosure_user_reminded_at",
+        "review_rounds",
+        "external_action_log",
+        "independent_verification",
+    }
+    missing_progress = sorted(required_progress_fields - set(progress))
+    if missing_progress:
+        raise RuntimeError(f"Progress template is missing required fields: {missing_progress}")
+    for field in ("review_rounds", "external_action_log"):
+        if type(progress[field]) is not list or progress[field]:
+            raise RuntimeError(f"{field} must initially be an empty list")
+    for field in ("draft_revision", "output_revision", "ai_disclosure_draft_revision"):
+        if type(progress.get(field)) is not int or progress[field] != 0:
+            raise RuntimeError(f"{field} must initially be integer zero")
+    if progress["ai_disclosure_status"] != "not_started" or progress["ai_disclosure_user_reminded_at"] is not None:
+        raise RuntimeError("Disclosure example must start unset with no reminder timestamp")
+    verification = progress["independent_verification"]
+    if type(verification) is not dict:
+        raise RuntimeError("independent_verification must be an object")
+    required_verification_fields = {"status", "draft_sha256", "output_sha256"}
+    missing_verification = sorted(required_verification_fields - set(verification))
+    if missing_verification:
+        raise RuntimeError(f"Independent verification is missing required fields: {missing_verification}")
+    if verification["status"] != "not_started" or any(
+        verification[field] is not None for field in ("draft_sha256", "output_sha256")
+    ):
+        raise RuntimeError("Independent verification must start unset with null hashes")
+
+    missing = []
+    for relative, sections_required in WORKFLOW_REQUIREMENTS.items():
+        sections = markdown_sections((root / relative).read_text(encoding="utf-8"))
+        for heading, phrases in sections_required.items():
+            prose = sections.get(heading, "")
+            missing.extend(f"{relative} / {heading}: {phrase}" for phrase in phrases if phrase not in prose)
+    if missing:
+        raise RuntimeError(f"Workflow contract is incomplete: {missing}")
+    return sorted(WORKFLOW_REQUIREMENTS)
 
 
 def offline_checks(output: Path, report: dict) -> None:
     if sys.version_info < (3, 10):
         raise RuntimeError(f"Python 3.10+ is required; current is {sys.version}")
     require_files()
+    workflow_files = workflow_contract_checks()
     references_source = EXAMPLE_ROOT / "data" / "references-v2.json"
     references = json.loads(references_source.read_text(encoding="utf-8"))
     if len(references["papers"]) != 3:
         raise RuntimeError("Example corpus must contain exactly three papers")
     config = json.loads((REPO_ROOT / "kimi" / "review_config.example.json").read_text(encoding="utf-8"))
-    if not all(value is False for value in config["permissions"].values()):
-        raise RuntimeError("Example permissions must all default to false")
+    if set(config["permissions"]) != PERMISSION_NAMES or not all(value is False for value in config["permissions"].values()):
+        raise RuntimeError("Exactly the six named permissions must exist and default to false")
 
     bib = output / "references.bib"
     run([sys.executable, str(REPO_ROOT / "scripts" / "generate_bib.py"), "--input", str(references_source), "--output", str(bib)])
@@ -134,6 +304,10 @@ def offline_checks(output: Path, report: dict) -> None:
         "unknown_citation_blocked_without_partial_output": True,
         "unit_tests": tests.stdout.strip().splitlines()[-1] if tests.stdout.strip() else "PASS",
         "permissions_default_off": True,
+        "workflow_contract": "PASS",
+        "workflow_contract_scope": "static section-scoped Markdown and JSON defaults; comments/fences ignored; no external-service test",
+        "workflow_contract_files": workflow_files,
+        "airaxiv_network_test": "not_performed",
     }
 
 

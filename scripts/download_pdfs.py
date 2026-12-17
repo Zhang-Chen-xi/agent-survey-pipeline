@@ -2,6 +2,10 @@
 """
 Multi-source PDF downloader for the Agent Survey Pipeline.
 
+This helper performs raw transport and PDF-container acquisition only. A successful
+result remains `fulltext_status=pending_intake` until the caller completes identity
+binding, readability checks, materials-manifest registration, and claim support.
+
 Downloads PDFs for a list of references using a priority cascade:
 arXiv → PubMed Central → Open Access → Semantic Scholar → Web Search
 
@@ -172,6 +176,10 @@ def download_reference(ref: dict, output_dir: str, mailto: str = "") -> dict:
         "title": title,
         "filename": os.path.basename(output_path),
         "success": False,
+        "container_valid": False,
+        "identity_verified": False,
+        "text_readable": False,
+        "fulltext_status": "none",
         "source": None,
         "attempts": []
     }
@@ -196,6 +204,8 @@ def download_reference(ref: dict, output_dir: str, mailto: str = "") -> dict:
         result["attempts"].append(source_name)
         if attempt_fn():
             result["success"] = True
+            result["container_valid"] = True
+            result["fulltext_status"] = "pending_intake"
             result["source"] = source_name
             break
         time.sleep(0.5)  # Courtesy delay between sources

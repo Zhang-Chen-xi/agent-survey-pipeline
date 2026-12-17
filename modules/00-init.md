@@ -24,6 +24,8 @@ Verify the following capabilities are available. For each missing capability, in
 |-----------|-------------|---------|
 | Metaso MCP | Check if `metaso_web_search` tool exists | Chinese academic search, document search |
 | arXiv MCP | Check if `arxiv` MCP tools exist | Preprint search and metadata |
+| AiraXiv MCP | Only when external review is requested, probe `get_api_key_info` read-only; never use an upload as a smoke test | Optional public-preprint external AI review; current quota/auth check required before each submission/update |
+| Optional skill/CLI/MCP adapters | Probe actual installed capability and follow `modules/19-extension-interface.md` | Candidate integrations remain unavailable until measured; no implicit installation or connector change |
 | Semantic Scholar | Test API (no key needed, rate limited) | Citation counts, paper metadata |
 | Crossref API | Test DOI lookup | Reference verification, metadata enrichment |
 | Browser Automation | Check if Playwright/browser tools exist | CNKI search, paywalled content |
@@ -104,6 +106,24 @@ Default: ./output/
 Custom path:
 ```
 
+Require a writable non-cloud-synchronized project root. Only final deliverables or explicitly selected long-term evidence should be copied to a user-designated synchronized delivery directory; temporary scripts, extraction caches, tests, and rendering stay in the system temporary directory.
+
+#### 2f. Key PDFs and Supplementary Materials (Explicit Request)
+
+Ask at initialization, not only after a failed draft:
+
+> Please provide known seed papers, the primary PDFs behind your central claims, and any supplementary appendices, protocols, tables, or data needed to interpret them. Also identify any course/venue requirements and format benchmarks separately. If a key item is unavailable, choose whether to wait, replace/narrow the source scope, or continue with an explicitly evidence-limited draft.
+
+Initialize `_workspace/materials_manifest.json` under `shared/evidence-protocol.md` §9. Supplied benchmarks are format references only unless separately verified as scientific sources. Copy working files into the local project without modifying originals; record provenance and hashes.
+
+#### 2g. Disclosure, Review, and External-Release Choices
+
+1. Read `shared/collaboration-protocol.md`; read any existing disclosure/progress state and idempotently merge—never reset it. Initialize the local disclosure (`local_initialized`), include it in the first manuscript draft (`in_draft`), and after synchronizing and explicitly reminding the user, record `synchronized` or `user_reminded` with the current `ai_disclosure_draft_revision` and reminder timestamp. Explain that later human/agent changes require renewed synchronization.
+2. For large or multi-session surveys, explicitly suggest lightweight human/agent logs, optional project-local Git, or both. Do not initialize Git or commit without approval.
+3. Internal subagent adversarial review is the default quality route when available; fresh independent verification follows the final edits.
+4. Ask whether the user wants **optional AiraXiv external AI review**. Non-selection or a negative answer means no upload. Selection enables only the read-only initialization probe in Module 18; every actual submission/update still needs separate informed public-release consent.
+5. Ask for applicable institutional/venue AI disclosure and public-preprint rules. Do not infer permission from a course deadline or from technical access.
+
 ### Step 3: Create Working Directory Structure
 
 ```
@@ -111,6 +131,7 @@ Custom path:
 ├── _workspace/          # Working files
 ├── _references/         # BibTeX and reference files
 ├── _pdfs/               # Downloaded PDFs
+├── _evidence/           # Verbatim evidence and extraction records
 ├── _wiki/               # Knowledge base wiki pages
 ├── _delivery/           # Final output documents
 └── _logs/               # Pipeline execution logs
@@ -143,6 +164,7 @@ Save the collected configuration as `{output_dir}/review_config.json`. This is t
     "web_search": true,
     "metaso_mcp": false,
     "arxiv_mcp": false,
+    "airaxiv_mcp": false,
     "browser": false,
     "libreoffice": false,
     "pandoc": false,
@@ -154,7 +176,7 @@ Save the collected configuration as `{output_dir}/review_config.json`. This is t
 
 **IMPORTANT**: This config file contains ONLY the user's explicit choices. No API keys are stored in plain text. If API keys are needed at runtime, obtain them from environment variables or prompt the user again.
 
-Initialize `{output_dir}/_workspace/review_progress.json` with `run_id`, `input_revision`, `current_phase`, `phases_completed`, `pending_user_decisions`, and ISO-8601 timestamps. This is the only progress file; do not create `pipeline_state.json`. Preserve pending decisions across runs and never auto-accept them.
+Initialize `{output_dir}/_workspace/review_progress.json` from the example with `run_id`, `input_revision`, phase fields, `pending_user_decisions`, zero draft/output revisions, `ai_disclosure_status: not_started` and its revision/reminder fields, empty `review_rounds` and `external_action_log`, an unstarted independent-verification record with null hashes, and timestamps. The blank template starts as `not_started`; Step 2g immediately advances it idempotently as the disclosure is actually initialized and inserted. This is the only progress file; do not create `pipeline_state.json`. Read the complete current state before every merge, preserve pending decisions and receipts, and never auto-accept or reset them.
 
 ### Step 5: Dependency Installation (If Needed)
 
@@ -186,6 +208,8 @@ Run a minimal test to verify the pipeline is functional:
 2. Verify the Crossref API responds (if configured)
 3. Write and read back a test file
 4. Report success/failure to user
+
+The smoke test is local or public-read-only. Never use an AiraXiv submission/update/comment, persistent-library write, browser action, or connector change as an initialization test.
 
 ```
 Pipeline initialization complete.

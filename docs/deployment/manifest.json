@@ -1,16 +1,21 @@
 {
   "schema_version": "1.0",
   "branch": "deploy/kimi-work-windows-v1",
-  "validation_date": "2026-12-17",
+  "validation_date": "2026-12-18",
   "baseline_commit": "9c76c84a523464ea3e4be047a141199f3a190879",
+  "workflow_update_baseline_commit": "7fe59e882a3a8484cf7c2a17962b8d4651b38443",
   "offline_unit_tests": {
-    "passed": 20,
+    "passed": 25,
     "failed": 0
   },
   "deployment_script": {
     "path": "scripts/verify_windows_setup.py",
     "offline_result": "PASS",
+    "offline_validation_date": "2026-12-18",
+    "workflow_contract": "PASS; section-scoped static Markdown/JSON checks with negative regressions; comments and fenced examples ignored",
+    "airaxiv_submission_test": "not_performed",
     "online_result": "PASS",
+    "online_validation_date": "2026-12-17",
     "online_identity_verified": 3,
     "online_pdfs_downloaded": 3,
     "online_a_grade_evidence": 3

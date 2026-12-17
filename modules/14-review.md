@@ -4,7 +4,40 @@
 
 ## Agent Instructions
 
-You are reviewing the manuscript as a rigorous peer reviewer would. Provide constructive, specific, actionable feedback.
+You are coordinating a rigorous internal quality review. Provide constructive, specific, actionable feedback without impersonating an external journal or human peer-review process.
+
+### Internal Adversarial Rounds (Default: Two Bounded Rounds)
+
+Use separate subagents when the runtime supports them:
+
+1. **Round 1 — independent focused reviews.** Assign evidence/material fit, argument/counterexamples, and audience/compliance as focused read-only tasks. Give each reviewer the current `run_id`, `draft_revision`, manuscript hash, approved scope, and relevant evidence. Reviewers report only what they actually inspected and do not overwrite the manuscript.
+2. **Main-agent adjudication.** For every substantive comment, record `accept/reject/defer`, rationale, decision owner, source locator, actual edit, and resulting `draft_revision`. Comments are advisory; no score or majority vote accepts them automatically.
+3. **Round 2 — review and regression.** Re-check whether accepted issues were resolved and whether edits introduced new claims, citations, inconsistencies, repetition, or disclosure drift. Keep unresolved items open rather than declaring success by deadline.
+4. **Stop or escalate.** Two rounds are the default, not a mandatory quota. Stop when no actionable issues remain, the user freezes the scientific text, or further comments are unsupported/out of scope. Escalate unresolved evidence gaps or scope decisions to the user; never silently close them.
+
+Synchronize the AI disclosure and collaboration log after every actual revision batch. Internal reviewers, including independent subagents, are labeled `internal_subagent_adversarial` and are not external peer review.
+
+### Independent Post-Revision Verification
+
+After the last edit, delegate read-only verification to a fresh subagent that did not draft the manuscript or perform the preceding review rounds. Provide the final source, canonical reference pool, evidence and materials manifests, review adjudications, disclosure, and actual generated artifacts when available.
+
+The verifier must report `pass`, `fail`, or `degraded`, its exact inspection scope, unresolved issues, and the verified draft/output hashes. If no fresh independent subagent is available, record `degraded/unavailable`; renaming the same agent's role is not independent verification.
+
+Apply the result as a hard state transition:
+
+- `pass` with no unresolved blocking issue: eligible for the normal delivery gate.
+- `fail`: return to review/evidence repair, preserve unresolved decisions, and block normal delivery regardless of the fact that verification was invoked.
+- `degraded` or `degraded/unavailable`: report the reduced verification scope and do not claim independent verification passed. Normal delivery remains blocked unless the user explicitly chooses a visibly labeled evidence-limited deliverable with the unresolved items preserved.
+
+Purely deterministic re-rendering with no content change may inherit a content verification only when hashes and the delivery audit prove equivalence; any substantive content or disclosure change requires a new verification.
+
+### Optional External AI Review
+
+`modules/18-airaxiv-review.md` may add external AI comments only through a separately authorized public-preprint workflow. It is optional, follows a different provenance label (`airaxiv_ai`), and never bypasses the evidence-adjudication or fresh independent-verification gates.
+
+### Review Records
+
+Store versioned records under `_workspace/reviews/` and link them from `review_progress.json`. Bind each record to the exact draft hash and input revision; mark comments on an older hash as `stale` until relocated.
 
 ### Review Framework
 
@@ -84,8 +117,13 @@ Evaluate:
 
 ### Quality Gates
 
-- [ ] At least 3 strengths and 3 weaknesses identified
+- [ ] Findings are driven by actual issues; there is no quota for strengths or weaknesses
 - [ ] All weaknesses have specific section/line references
 - [ ] All weaknesses include actionable fix suggestions
-- [ ] Overall assessment consistent with identified issues
+- [ ] Overall assessment is consistent with identified issues and labeled as internal review
+- [ ] Each substantive comment has an accept/reject/defer adjudication and evidence basis
+- [ ] Review records bind the correct run, input revision, draft revision, and manuscript hash
+- [ ] Post-revision verification returned `pass` for normal delivery; `fail` returned to repair, and any user-approved degraded route is visibly evidence-limited with unresolved items preserved
+- [ ] AI disclosure and collaboration log match the actual review and revision work
+- [ ] Optional external AI review, if any, is version-aligned and never treated as scientific evidence
 - [ ] Tone is professional and constructive

@@ -10,5 +10,17 @@
   "corpus_size": 0,
   "verified_citations": 0,
   "outline_approved": false,
+  "draft_revision": 0,
+  "output_revision": 0,
+  "ai_disclosure_status": "not_started",
+  "ai_disclosure_draft_revision": 0,
+  "ai_disclosure_user_reminded_at": null,
+  "review_rounds": [],
+  "external_action_log": [],
+  "independent_verification": {
+    "status": "not_started",
+    "draft_sha256": null,
+    "output_sha256": null
+  },
   "last_checkpoint": null
 }

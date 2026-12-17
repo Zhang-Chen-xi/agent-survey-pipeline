@@ -9,8 +9,11 @@ You are ingesting papers into the knowledge base. For each paper, extract struct
 ### Pre-flight Check
 
 - [ ] Knowledge base initialized (`control/library.bib` exists)
-- [ ] PDFs available in `_pdfs/` or `raw/pdfs/`
+- [ ] Materials registered in `_workspace/materials_manifest.json` with identity and readability states
+- [ ] PDFs or other full texts available in `_pdfs/` or `raw/pdfs/`
 - [ ] At least one paper needs ingesting (check wiki pages with `status: stub`)
+
+A wiki is an evidence index, not independent support for a claim. Every substantive element must link back to readable source text and a verbatim quote/locator. Missing supplements block the elements that depend on them.
 
 ### Ingest Workflow Per Paper
 
@@ -33,7 +36,7 @@ with pdfplumber.open("paper.pdf") as pdf:
 pandoc paper.docx -t markdown -o paper.md
 ```
 
-If extraction fails, try alternative methods. If all fail, create a minimal page with available metadata only.
+If extraction fails, try alternative methods or rendered-page/OCR inspection. If all fail, create only a minimal metadata record with `status: metadata_only` or `status: unreadable`, record the failure, and request the key PDF/readable full text. Do not mark it `ingested`, set `elements_completed: 12`, or claim that an element is "Not addressed in paper"—an unreadable paper cannot support that whole-text judgment.
 
 #### Step 2: 12-Element Deep Analysis
 
@@ -55,6 +58,8 @@ For each paper, extract and analyze these 12 elements:
 | 12 | **Future Directions** | Suggested future research areas |
 
 #### Step 3: Generate Wiki Page
+
+Use `status: ingested` and `elements_completed: 12` only when the relevant full text was actually read and every substantive element has source-linked evidence. If only metadata or partial text is available, preserve `metadata_only`, `partial`, or `unreadable` and the actual completed-element count. The following template assumes a full-text ingest; it is not permission to convert a failed extraction into a completed page.
 
 Replace the stub page with a full analysis:
 
@@ -163,8 +168,10 @@ For Chinese or other non-English papers:
 
 ### Quality Gates Per Paper
 
-- [ ] All 12 elements filled (or explicitly marked "Not addressed in paper")
-- [ ] Summary written
+- [ ] `ingested` is used only after readable full-text analysis; failed/partial extraction retains `metadata_only`, `partial`, or `unreadable`
+- [ ] Every substantive element has original-source quotes/locators; wiki-only support is not accepted
+- [ ] "Not addressed in paper" is asserted only when the relevant readable full text supports that whole-text judgment
+- [ ] Claims depending on unavailable supplements remain blocked and visibly marked
+- [ ] Summary written to the actual evidence level
 - [ ] Cross-references updated
-- [ ] Wiki page status changed from `stub` to `ingested`
-- [ ] Master index updated
+- [ ] Master index reflects actual ingested versus blocked/partial counts

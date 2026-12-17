@@ -24,8 +24,9 @@ Before writing ANY numerical claim:
 
 ### Rule 3: No Invented Methodology Details
 Before describing ANY method:
-1. Confirm details come from the paper's wiki page or verified abstract
-2. If details are uncertain, cite the paper but describe only what is confirmed
+1. Confirm details in a claim-specific evidence record with a verbatim source quote and locator.
+2. Treat a paper wiki as an index only; follow its link back to the readable original before making the claim.
+3. If details are uncertain or the relevant main text/supplement is unavailable, use the appropriate evidence/full-text placeholder rather than a wiki-only description.
 
 ### Rule 4: No Invented Quotes
 NEVER create fake quotes attributed to papers. Only quote text you have actually read from the source.
@@ -54,7 +55,9 @@ After writing any section, self-check:
 - [ ] No "perfect" papers that conveniently support every claim (possible confirmation bias)
 - [ ] Contradictory evidence acknowledged where it exists
 - [ ] Every critical claim carries grade-A evidence (verbatim quote + locator), or was rephrased/omitted
+- [ ] Every required main text and claim-relevant supplement is represented in the materials manifest and passes its readability/identity checks
 - [ ] No DOI/PMID written into records without independent identifier-binding confirmation
+- [ ] No internal or external AI reviewer statement is used as scientific evidence or as a substitute for source verification
 
 ## Handling [CITATION NEEDED] Placeholders
 
